@@ -79,9 +79,9 @@ function renderMatchUp(stage, questions, complete) {
     game.append(board, status);
     stage.replaceChildren(game);
     const pairs = shuffle(questions.map(q => [q.text, q.target]));
-    const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți și să atingi o etichetă și un indiciu, în orice ordine. Punctajul se stabilește la prima verificare.";
+    const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți și să atingi o etichetă și un indiciu, în orice ordine. Apasă din nou sau Escape pentru a anula selecția. Punctajul se stabilește la prima verificare.";
     board.className = "match-corkboard";
-    board.innerHTML = `<link rel="stylesheet" href="css/match-up.css?v=cork-1"><p class="match-instructions"></p><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
+    board.innerHTML = `<link rel="stylesheet" href="css/match-up.css?v=interaction-2"><p class="match-instructions"></p><div class="match-toolbar"><span class="match-progress" role="status"></span><button type="button" class="match-undo" disabled>Anulează ultima mutare</button><button type="button" class="match-cancel" disabled>Anulează selecția</button></div><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
     board.querySelector(".match-instructions").textContent = instructions;
 
     status.textContent = "";
@@ -92,6 +92,42 @@ function renderMatchUp(stage, questions, complete) {
     const order = shuffle(labels.map((_, i) => i));
     const slots = pairs.map(() => null);
     let selected = null, finished = false, firstScore = null;
+    const history = [];
+    const results = pairs.map(() => null);
+    const progress = board.querySelector(".match-progress");
+    const undo = board.querySelector(".match-undo");
+    const cancel = board.querySelector(".match-cancel");
+    function updateControls() {
+        const filled = slots.filter(id => id !== null).length;
+        progress.textContent = filled + " din " + slots.length + " perechi asociate";
+        check.disabled = finished || selected !== null || filled !== slots.length;
+        undo.disabled = finished || history.length === 0;
+        cancel.disabled = finished || selected === null;
+    }
+    function clearSelection(message = "Selecție anulată. Alege o etichetă sau un indiciu.") {
+        selected = null;
+        board.querySelectorAll(".match-tile").forEach(tile => {
+            tile.disabled = false;
+            tile.setAttribute("aria-pressed", "false");
+        });
+        updateControls();
+        status.textContent = message;
+    }
+    cancel.onclick = () => clearSelection();
+    undo.onclick = () => {
+        if (finished || !history.length) return;
+        slots.splice(0, slots.length, ...history.pop());
+        results.fill(null);
+        selected = null;
+        draw();
+        status.textContent = "Ultima mutare a fost anulată.";
+    };
+    board.onkeydown = e => {
+        if (e.key === "Escape" && selected && !drag) {
+            e.preventDefault();
+            clearSelection();
+        }
+    };
     const buttonFor = (id, slot) => {
         const b = document.createElement("button");
         b.type = "button";
@@ -119,6 +155,11 @@ function renderMatchUp(stage, questions, complete) {
             row.className = "match-row";
             row.dataset.row = i;
             const clueButton = buttonFor(null, i);
+            if (results[i]) {
+                clueButton.dataset.result = results[i];
+                clueButton.textContent = (results[i] === "correct" ? "✓ " : "✗ ") + pairs[i][0];
+                clueButton.setAttribute("aria-label", pairs[i][0] + " — " + labels[slots[i]] + ". " + (results[i] === "correct" ? "Corect" : "Greșit"));
+            }
             if (slots[i] === null) {
                 const space = document.createElement("span");
                 space.className = "match-empty";
@@ -129,10 +170,13 @@ function renderMatchUp(stage, questions, complete) {
             }
             rows.append(row);
         });
-        check.disabled = slots.includes(null);
+        updateControls();
     }
     function place(id, slot) {
+        history.push([...slots]);
         const previous = slots.indexOf(id);
+        results[slot] = null;
+        if (previous !== -1) results[previous] = null;
         if (previous !== -1) slots[previous] = slots[slot];
         slots[slot] = id;
         selected = null;
@@ -149,7 +193,7 @@ function renderMatchUp(stage, questions, complete) {
         selected = {side, index:Number(side === "clue" ? tile.dataset.slot : tile.dataset.id)};
         tile.setAttribute("aria-pressed", "true");
         board.querySelectorAll(".match-tile").forEach(other => { other.disabled = other !== tile && sideOf(other) === side; });
-        check.disabled = true;
+        updateControls();
         status.textContent = side === "clue" ? "Alege eticheta potrivită." : "Alege indiciul potrivit.";
     }
     function pairWith(tile) {
@@ -166,7 +210,10 @@ function renderMatchUp(stage, questions, complete) {
         if (finished || suppressClick) return;
         const tile = tileAt(e.target);
         if (!tile || tile.disabled) return;
-        if (selected) pairWith(tile);
+        if (selected && sideOf(tile) === selected.side) {
+            const index = Number(selected.side === "clue" ? tile.dataset.slot : tile.dataset.id);
+            if (index === selected.index) clearSelection();
+        } else if (selected) pairWith(tile);
         else selectTile(tile);
     };
     board.onpointerdown = e => {
@@ -208,6 +255,7 @@ function renderMatchUp(stage, questions, complete) {
         setTimeout(() => { suppressClick = false; }, 0);
         const target = e.type === "pointerup" && targetAt(e);
         if (target) pairWith(target);
+        else clearSelection("Mutare anulată. Alege din nou o etichetă sau un indiciu.");
     };
     check.onclick = () => {
         if (finished || selected || slots.includes(null)) return;
@@ -215,20 +263,24 @@ function renderMatchUp(stage, questions, complete) {
         rows.querySelectorAll("[data-slot]").forEach((b, i) => {
             const ok = slots[i] === i;
             score += Number(ok);
-            b.dataset.result = ok ? "correct" : "wrong";
+            results[i] = b.dataset.result = ok ? "correct" : "wrong";
             const mark = ok ? "Corect" : "Greșit";
             b.textContent = (ok ? "✓ " : "✗ ") + pairs[i][0];
             b.setAttribute("aria-label", pairs[i][0] + " — " + labels[slots[i]] + ". " + mark);
         });
         if (firstScore === null) firstScore = score;
         finished = score === slots.length;
-        check.disabled = true;
+        updateControls();
         status.textContent = finished ? "Felicitări! Ai asociat corect toate cele " + score + " perechi."
             : "Perechi corecte: " + score + " din " + slots.length + ". Mută etichetele marcate cu ✗ și verifică din nou.";
         if (finished) {
             check.textContent = "Vezi rezultatul";
             check.disabled = false;
-            check.onclick = () => complete(firstScore);
+            board.querySelectorAll(".match-tile").forEach(tile => { tile.disabled = true; });
+            check.onclick = () => {
+                check.disabled = true;
+                complete(firstScore);
+            };
         }
     };
 }

@@ -85,3 +85,24 @@ alma-match-up .match-drag-copy {
     alma-match-up .match-bank {gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr))}
     alma-match-up .match-row {grid-template-columns: minmax(4.25rem, 27%) minmax(0,1fr)}
 }
+
+/* Comenzi accesibile pentru asociere și corectare. */
+alma-match-up .match-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .65rem;
+    margin-bottom: 1rem; padding: .65rem; background: #422817dd; border-radius: .35rem;
+}
+alma-match-up .match-progress {flex: 1 1 14rem; font-weight: 700}
+alma-match-up .match-toolbar button {
+    min-height: 44px; padding: .5rem .75rem; border: 1px solid #fff5df;
+    border-radius: .3rem; background: #503521; color: #fff; cursor: pointer;
+    font: inherit;
+}
+alma-match-up .match-toolbar button:disabled, alma-match-up .match-check:disabled {opacity: .6; cursor: default}
+alma-match-up .match-toolbar button:focus-visible, alma-match-up .match-check:focus-visible {
+    outline: 3px solid #fff38a; outline-offset: 3px;
+}
+alma-match-up > [role=status] {line-height: 1.5; font-weight: 700}
+alma-match-up .match-tile {transition: background-color .15s, box-shadow .15s}
+@media (prefers-reduced-motion: reduce) {
+    alma-match-up .match-tile {transition: none}
+}
