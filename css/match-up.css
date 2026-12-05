@@ -9,18 +9,16 @@ body #quizPlayer alma-match-up .match-corkboard {
     container-type: inline-size;
     position: relative;
     isolation: isolate;
-    background:
-        radial-gradient(ellipse at 12% 0%, #70e4d32b, transparent 55%),
-        radial-gradient(ellipse at 100% 100%, #6999ef26, transparent 55%),
-        linear-gradient(145deg, #164b59, #102d45);
-    border: 1px solid #8ce2da66;
+    background: radial-gradient(ellipse at 55% 0%, #142345, transparent 70%),
+        linear-gradient(160deg, #080f25, #030817 75%);
+    border: 1px solid #7998d34d;
     color: #fffaf1;
     box-shadow: inset 0 1px 0 #ffffff20, 0 8px 24px #071d3033;
     padding: clamp(.6rem, 1.5vw, 1.15rem);
     border-radius: 1rem;
 }
 body #quizPlayer alma-match-up .match-instructions {
-    color: #fff; background: #082c42a6; padding: .5rem .75rem; border-radius: .25rem;
+    color: #fff; background: #080f25c9; padding: .5rem .75rem; border-radius: .25rem;
     margin: 0 auto .65rem; line-height: 1.4; max-width: 75ch;
 }
 body #quizPlayer alma-match-up .match-bank {
@@ -79,7 +77,7 @@ body #quizPlayer alma-match-up .match-tile[aria-pressed=true], body #quizPlayer 
 body #quizPlayer alma-match-up .match-clue[data-result=correct] {background: none; color: #fff}
 body #quizPlayer alma-match-up .match-clue[data-result=wrong] {background: none; color: #fff}
 body #quizPlayer alma-match-up .match-check {
-    display: block; margin: .75rem auto 0; color: #fff; background: #16485e;
+    display: block; margin: .75rem auto 0; color: #fff; background: #182b4b;
     border: 1px solid #fff5df; border-radius: .3rem; padding: .55rem 1rem;
 }
 body #quizPlayer alma-match-up .match-drag-copy {
@@ -98,12 +96,12 @@ body #quizPlayer alma-match-up .match-drag-copy {
 /* Comenzi accesibile pentru asociere și corectare. */
 body #quizPlayer alma-match-up .match-toolbar {
     display: flex; flex-wrap: wrap; align-items: center; gap: .65rem;
-    margin-bottom: .65rem; padding: .45rem; background: #082c42b3; border-radius: .35rem;
+    margin-bottom: .65rem; padding: .45rem; background: #080f25cc; border-radius: .35rem;
 }
 body #quizPlayer alma-match-up .match-progress {flex: 1 1 14rem; font-weight: 700}
 body #quizPlayer alma-match-up .match-toolbar button {
     min-height: 44px; padding: .5rem .75rem; border: 1px solid #fff5df;
-    border-radius: .3rem; background: #16485e; color: #fff; cursor: pointer;
+    border-radius: .3rem; background: #182b4b; color: #fff; cursor: pointer;
     font: inherit;
 }
 body #quizPlayer alma-match-up .match-toolbar button:disabled, body #quizPlayer alma-match-up .match-check:disabled {opacity: .6; cursor: default}
@@ -116,40 +114,25 @@ body #quizPlayer alma-match-up .match-tile {transition: background-color .15s, b
     body #quizPlayer alma-match-up .match-tile {transition: none}
 }
 
-/* Lumini difuze și particule: mișcare lentă, fără a intercepta gesturile. */
-body #quizPlayer alma-match-up .match-corkboard::before,
-body #quizPlayer alma-match-up .match-corkboard::after {
-    content: ""; position: absolute; inset: 0; z-index: 0;
+/* Cer înstelat: rotație comună în jurul polului ceresc. */
+body #quizPlayer alma-match-up .match-sky {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden;
     border-radius: inherit; pointer-events: none;
+    background: radial-gradient(ellipse at 75% 65%, #405b991a, transparent 65%);
 }
-body #quizPlayer alma-match-up .match-corkboard::before {
-    background:
-        radial-gradient(ellipse at 20% 30%, #55f4d480, transparent 45%),
-        radial-gradient(ellipse at 80% 65%, #ac8fff70, transparent 45%),
-        radial-gradient(ellipse at 50% 90%, #53bfff66, transparent 50%);
-    background-size: 200% 180%, 180% 200%, 220% 190%;
-    animation: match-aurora 10s ease-in-out infinite alternate;
+body #quizPlayer alma-match-up .match-sky::before {
+    content: ""; position: absolute; left: 50%; top: 28%;
+    width: max(150cqw, 170vh); aspect-ratio: 1;
+    background: url("../assets/match-up/stars.svg") center / 100% 100% no-repeat;
+    transform: translate(-50%, -50%) rotate(0deg);
+    animation: match-sidereal 180s linear infinite;
 }
-body #quizPlayer alma-match-up .match-corkboard::after {
-    background-image:
-        radial-gradient(circle, #d7fff4dd 0 1.8px, transparent 3px),
-        radial-gradient(circle, #c9ddffb3 0 2.5px, transparent 4px);
-    background-size: 127px 149px, 211px 193px;
-    background-position: 0 0, 60px 40px;
-    opacity: .65;
-    animation: match-sparkles 12s linear infinite;
-}
-body #quizPlayer alma-match-up .match-corkboard > :not(.match-drag-copy) {
+body #quizPlayer alma-match-up .match-corkboard > :not(.match-drag-copy):not(.match-sky) {
     position: relative; z-index: 1;
 }
-@keyframes match-aurora {
-    from {background-position: 0% 10%, 100% 80%, 30% 100%; opacity: .75}
-    to {background-position: 100% 90%, 0% 20%, 80% 0%; opacity: 1}
-}
-@keyframes match-sparkles {
-    to {background-position: 127px -149px, -151px -153px}
+@keyframes match-sidereal {
+    to {transform: translate(-50%, -50%) rotate(-360deg)}
 }
 @media (prefers-reduced-motion: reduce) {
-    body #quizPlayer alma-match-up .match-corkboard::before,
-    body #quizPlayer alma-match-up .match-corkboard::after {animation: none}
+    body #quizPlayer alma-match-up .match-sky::before {animation: none}
 }

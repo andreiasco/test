@@ -328,3 +328,7 @@ Clasamentul se alege după jocul publicat, prin butonul „Clasament” din cata
 Totalurile istorice rămân în tabela veche. Nu pot fi împărțite retrospectiv, deoarece chitanțele vechi nu identifică jocul. După migrare, rezultatele noi se acumulează separat pe joc; chitanțele existente previn dublarea lor. Migrarea poate fi rulată din nou fără pierderea punctajelor.
 
 Verificare: `node --test tests/quiz-game-leaderboard-db.test.cjs tests/quiz-leaderboard-db.test.cjs tests/quiz-leaderboard.test.cjs tests/match-up.test.cjs` (necesită jsdom și @electric-sql/pglite).
+
+## Bolta cerească Match-up
+
+Fundalul include 2535 de stele cu poziții și magnitudini din catalogul d3-celestial/Hipparcos, într-o proiecție stereografică în jurul polului ceresc nordic. Stelele se rotesc împreună, accelerat (o rotație în 180 de secunde), păstrând formele constelațiilor. Este o reprezentare a cerului boreal, nu o simulare a orizontului la locația și ora utilizatorului. Animația se oprește la `prefers-reduced-motion`. Sursa și licența sunt în `assets/match-up/STARS-LICENSE.txt`.
