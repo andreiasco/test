@@ -12,6 +12,7 @@ const QUIZ_HTML = `
     </div>
 
     <div id="interactive" class="quizuri quiz-interactive-section">
+        <alma-match-up></alma-match-up>
         <div id="quizInteractiveLista" class="interactive-quiz-list">
             <p class="quiz-empty">Se încarcă quiz-urile...</p>
         </div>
@@ -69,3 +70,107 @@ const QUIZ_HTML = `
 
 </section>
 </div>`;
+
+class AlmaMatchUp extends HTMLElement {
+    connectedCallback() {
+        this.innerHTML = `<details class="alma-category quiz-type-menu">
+            <summary><span class="alma-icon" aria-hidden="true">🧩</span><span><strong>Match Up</strong><small>Asociază fiecare indiciu cu răspunsul potrivit.</small></span><span class="alma-chevron" aria-hidden="true">+</span></summary>
+            <div class="quiz-type-list"><label>Set de perechi <select></select></label>
+            <button type="button" class="quiz-start-btn">Începe jocul</button>
+            <div class="match-board"></div><p role="status" aria-live="polite"></p></div></details>`;
+        const select = this.querySelector("select");
+        const start = this.querySelector("button");
+        const board = this.querySelector(".match-board");
+        const status = this.querySelector("[role=status]");
+        const demo = [
+            ["Descoperă un cuvânt literă cu literă.", "Spânzurătoarea"],
+            ["Decide dacă o afirmație este corectă.", "Adevărat / Fals"],
+            ["Reconstituie o succesiune de cuvinte.", "Pune în ordine"],
+            ["Selectează varianta corectă în aventura 3D.", "Alege răspunsul"]
+        ];
+        const sets = new Map([["demo", demo]]);
+        select.add(new Option("Descoperă jocurile EDU ALMA", "demo"));
+        const refresh = () => {
+            if (typeof quizuriPublice === "undefined") return;
+            for (const quiz of quizuriPublice) {
+                if (sets.has(quiz.id)) continue;
+                const pairs = [];
+                const clues = new Set(), answers = new Set();
+                for (const question of quiz.questions) {
+                    const answer = question.type === "hangman" ? question.target :
+                        question.type === "multiple_choice" ? question.answers[question.correctIndex] : "";
+                    const clue = question.text.toLocaleLowerCase("ro");
+                    const key = answer.toLocaleLowerCase("ro");
+                    if (!answer || clues.has(clue) || answers.has(key)) continue;
+                    pairs.push([question.text, answer]);
+                    clues.add(clue);
+                    answers.add(key);
+                }
+                if (pairs.length < 2) continue;
+                sets.set(quiz.id, pairs);
+                select.add(new Option(quiz.title, quiz.id));
+            }
+        };
+        this.querySelector("details").addEventListener("toggle", refresh);
+        select.addEventListener("focus", refresh);
+        select.addEventListener("change", () => {
+            board.replaceChildren();
+            status.textContent = "";
+            start.textContent = "Începe jocul";
+        });
+        start.addEventListener("click", async () => {
+            const { data } = await supabaseClient.auth.getSession();
+            if (!data?.session) { afiseazaLogin(); return; }
+            const pairs = shuffle(sets.get(select.value)).slice(0, 5);
+            let selected = null, matched = 0, mistakes = 0;
+            board.replaceChildren();
+            board.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem";
+            status.textContent = "Alege un indiciu din stânga, apoi răspunsul din dreapta.";
+            start.textContent = "Joacă din nou";
+            for (const side of [0, 1]) {
+                const column = document.createElement("div");
+                column.style.cssText = "display:flex;flex-direction:column;gap:.5rem";
+                board.append(column);
+                for (const pair of shuffle(pairs)) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "ordering-chip";
+                    button.style.cssText = "min-height:44px;white-space:normal;overflow-wrap:anywhere";
+                    button.textContent = pair[side];
+                    column.append(button);
+                    if (side === 0) button.setAttribute("aria-pressed", "false");
+                    button.addEventListener("click", () => {
+                        if (side === 0) {
+                            if (selected) {
+                                selected.button.setAttribute("aria-pressed", "false");
+                                selected.button.style.outline = "";
+                            }
+                            selected = { pair, button };
+                            button.setAttribute("aria-pressed", "true");
+                            button.style.outline = "3px solid currentColor";
+                            status.textContent = "Alege răspunsul pentru „" + pair[0] + "”.";
+                        } else if (!selected) {
+                            status.textContent = "Alege mai întâi un indiciu din stânga.";
+                        } else if (selected.pair !== pair) {
+                            mistakes++;
+                            status.textContent = "Perechea nu se potrivește. Încearcă alt răspuns.";
+                        } else {
+                            selected.button.style.outline = "";
+                            selected.button.setAttribute("aria-pressed", "false");
+                            for (const item of [selected.button, button]) {
+                                item.disabled = true;
+                                item.textContent = "✓ " + item.textContent;
+                            }
+                            selected = null;
+                            matched++;
+                            status.textContent = matched === pairs.length
+                                ? `Ai găsit toate cele ${matched} perechi! Încercări greșite: ${mistakes}.`
+                                : `Corect! Perechi găsite: ${matched} din ${pairs.length}.`;
+                        }
+                    });
+                }
+            }
+        });
+    }
+}
+customElements.define("alma-match-up", AlmaMatchUp);
