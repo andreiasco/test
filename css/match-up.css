@@ -57,9 +57,12 @@ alma-match-up .match-tile:nth-child(3n)::before {filter: hue-rotate(280deg)}
 alma-match-up .match-empty, alma-match-up .match-row .match-tile[data-id] {
     width: 100%; aspect-ratio: 1.1; min-height: 3.75rem;
 }
-alma-match-up .match-empty {border: 3px solid #fff3dacc; background: #603b2316}
+alma-match-up .match-empty {
+    border: 3px dashed #fff3dacc; border-radius: .65rem;
+    background: #603b2316;
+}
 alma-match-up .match-clue {
-    text-align: left; background: none; color: #fffcf3; font-weight: 700;
+    text-align: left; background: none; color: #fff; font-weight: 700;
     text-shadow: 0 1px 3px #472812; border: 0; padding: .3rem .1rem;
     font-size: clamp(1.15rem, 3cqw, 1.85rem); cursor: pointer;
 }
@@ -67,8 +70,8 @@ alma-match-up .match-tile:disabled:not([aria-pressed=true]) {opacity: .75}
 alma-match-up .match-tile[aria-pressed=true], alma-match-up .match-over, alma-match-up .match-tile:focus-visible {
     outline: 3px solid #123957; outline-offset: 2px; box-shadow: 0 0 0 5px #fff6cf;
 }
-alma-match-up .match-tile[data-result=correct] {background: #e2f5cf; color: #153f20; text-shadow: none}
-alma-match-up .match-tile[data-result=wrong] {background: #ffe3db; color: #76231d; text-shadow: none}
+alma-match-up .match-clue[data-result=correct] {background: none; color: #fff}
+alma-match-up .match-clue[data-result=wrong] {background: none; color: #fff}
 alma-match-up .match-check {
     display: block; margin: 1.2rem auto 0; color: #fff; background: #503521;
     border: 1px solid #fff5df; border-radius: .3rem; padding: .55rem 1rem;
@@ -84,4 +87,25 @@ alma-match-up .match-drag-copy {
     alma-match-up .match-rows {grid-template-columns: minmax(0,1fr)}
     alma-match-up .match-bank {gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr))}
     alma-match-up .match-row {grid-template-columns: minmax(4.25rem, 27%) minmax(0,1fr)}
+}
+
+/* Comenzi accesibile pentru asociere și corectare. */
+alma-match-up .match-toolbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .65rem;
+    margin-bottom: 1rem; padding: .65rem; background: #422817dd; border-radius: .35rem;
+}
+alma-match-up .match-progress {flex: 1 1 14rem; font-weight: 700}
+alma-match-up .match-toolbar button {
+    min-height: 44px; padding: .5rem .75rem; border: 1px solid #fff5df;
+    border-radius: .3rem; background: #503521; color: #fff; cursor: pointer;
+    font: inherit;
+}
+alma-match-up .match-toolbar button:disabled, alma-match-up .match-check:disabled {opacity: .6; cursor: default}
+alma-match-up .match-toolbar button:focus-visible, alma-match-up .match-check:focus-visible {
+    outline: 3px solid #fff38a; outline-offset: 3px;
+}
+alma-match-up > [role=status] {line-height: 1.5; font-weight: 700}
+alma-match-up .match-tile {transition: background-color .15s, box-shadow .15s}
+@media (prefers-reduced-motion: reduce) {
+    alma-match-up .match-tile {transition: none}
 }
