@@ -80,6 +80,7 @@ function normalizeazaQuiz(raw) {
 }
 async function incarcaQuizuri() { const lista = document.getElementById("quizInteractiveLista"); if (!lista) return; lista.innerHTML = '<p class="quiz-empty">Se încarcă quiz-urile...</p>'; try { const { data, error } = await incarcaQuizuriCuNivel(columns => supabaseClient.from("quizzes").select(columns).eq("published", true).order("created_at", { ascending: false })); if (error) throw error; quizuriPublice = (data || []).map(normalizeazaQuiz).filter(q => q.questions.length); randareListaQuizuri(); } catch (e) { console.error(e); lista.innerHTML = '<p class="quiz-empty quiz-error">Quiz-urile nu au putut fi încărcate.</p>'; } }
 function randareListaQuizuri() {
+    window.QuizLeaderboard?.setGames?.(quizuriPublice);
     const lista = document.getElementById("quizInteractiveLista");
     if (!lista) return;
     if (!quizuriPublice.length) {
@@ -100,10 +101,14 @@ function randareListaQuizuri() {
             const m = modeMeta(q), adventure = quizHasAdventure(q), grade = q.grade === "general" ? "General" : `Clasa a ${q.grade}-a`;
             const world = adventure ? `<span class="quiz-world-badge">${almaIcon(quizWorldMeta(q.world_theme).icon)}${quizWorldMeta(q.world_theme).label}</span>` : "";
             const lifeLabel = m.type === "hangman" ? "6 vieți pentru fiecare cuvânt" : "3 vieți";
-            return `<article class="interactive-quiz-card castle-quiz-card" style="--quiz-delay:${Math.min(i * 70, 420)}ms"><div class="interactive-quiz-icon">${m.icon}</div><div class="interactive-quiz-copy"><div class="interactive-quiz-meta"><span>${escapeQuizHtml(grade)}</span><span>${m.label}</span>${world}<span>${q.questions.length} ${m.type === "match_up" ? "perechi" : "provocări"}</span>${m.type === "match_up" ? "" : `<span>❤️ ${lifeLabel}</span>`}<span>${diff[q.difficulty] || "Mediu"}</span></div><h3>${escapeQuizHtml(q.title)}</h3><p>${escapeQuizHtml(q.description || (adventure ? "Explorează nivelul și treci de toate provocările." : "Exersează în ritmul jocului ales."))}</p></div><button type="button" class="quiz-start-btn" data-quiz-id="${escapeQuizHtml(q.id)}">${adventure ? "🎬 Începe aventura" : "▶ Începe jocul"}</button></article>`;
+            return `<article class="interactive-quiz-card castle-quiz-card" style="--quiz-delay:${Math.min(i * 70, 420)}ms"><div class="interactive-quiz-icon">${m.icon}</div><div class="interactive-quiz-copy"><div class="interactive-quiz-meta"><span>${escapeQuizHtml(grade)}</span><span>${m.label}</span>${world}<span>${q.questions.length} ${m.type === "match_up" ? "perechi" : "provocări"}</span>${m.type === "match_up" ? "" : `<span>❤️ ${lifeLabel}</span>`}<span>${diff[q.difficulty] || "Mediu"}</span></div><h3>${escapeQuizHtml(q.title)}</h3><p>${escapeQuizHtml(q.description || (adventure ? "Explorează nivelul și treci de toate provocările." : "Exersează în ritmul jocului ales."))}</p></div><button type="button" class="quiz-start-btn" data-quiz-id="${escapeQuizHtml(q.id)}">${adventure ? "🎬 Începe aventura" : "▶ Începe jocul"}</button><button type="button" class="quiz-ranking-btn" data-quiz-ranking="${escapeQuizHtml(q.id)}">🏆 Clasament</button></article>`;
         }).join("");
         return `<details class="alma-category quiz-type-menu"><summary><span class="alma-icon" aria-hidden="true">${meta.icon}</span><span><strong>${meta.label}</strong><small>${quizzes.length} ${quizzes.length === 1 ? 'quiz disponibil' : 'quiz-uri disponibile'}</small></span><span class="alma-chevron" aria-hidden="true">+</span></summary><div class="quiz-type-list">${cards}</div></details>`;
     }).join("");
+    lista.querySelectorAll("[data-quiz-ranking]").forEach(button => button.addEventListener("click", () => {
+        window.QuizLeaderboard?.selectGame?.(button.dataset.quizRanking);
+        document.querySelector("#pagina-quiz [data-quiz-leaderboard]")?.scrollIntoView({ behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }));
     lista.querySelectorAll("[data-quiz-id]").forEach(b => b.addEventListener("click", () => pornesteQuiz(b.dataset.quizId)));
 }
 function seteazaAccesQuiz(esteAutentificat) {
@@ -119,6 +124,7 @@ async function pornesteQuizCuDate(raw, preview = false) {
     if (launchVersion !== quizLaunchVersion) return;
     if (!data?.session) { inchideContainerQuizPreview(); afiseazaLogin(); return; }
     const q = normalizeazaQuiz(raw);
+    if (!preview) window.QuizLeaderboard?.selectGame?.(q.id);
     if (!q.questions.length) return;
     const adventure = quizHasAdventure(q);
     opresteTimerQuiz();

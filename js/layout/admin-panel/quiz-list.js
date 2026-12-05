@@ -13,7 +13,7 @@ const ADMIN_QUIZ_LIST_HTML = `
 </section>
 <section class="admin-section quiz-leaderboard" data-quiz-leaderboard data-quiz-leaderboard-admin aria-labelledby="quizAdminLeaderboardTitle" hidden>
     <div class="quiz-leaderboard-heading">
-        <div><h3 id="quizAdminLeaderboardTitle">Clasamentul jocurilor</h3><p>1 punct pentru fiecare răspuns corect. Resetarea golește clasamentul pentru toți elevii.</p></div>
+        <div><h3 id="quizAdminLeaderboardTitle">Clasamentul jocurilor</h3><p>1 punct pentru fiecare răspuns corect. Alege jocul dorit. Resetarea golește doar clasamentul acelui joc.</p></div>
         <div class="quiz-leaderboard-actions">
             <button type="button" class="quiz-leaderboard-refresh" data-leaderboard-refresh>Actualizează</button>
             <button type="button" class="quiz-leaderboard-reset" data-leaderboard-reset>Golește clasamentul</button>

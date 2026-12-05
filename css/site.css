@@ -32,7 +32,7 @@
 @import url("themes/alma-quiz-worlds.css");
 @import url("components/quiz-modes.css");
 @import url("components/quiz-viewport.css");
-@import url("components/quiz-leaderboard.css");
+@import url("components/quiz-leaderboard.css?v=teal-games-6");
 
 /* Etichetă accesibilă, ascunsă doar vizual. */
 .sr-only {

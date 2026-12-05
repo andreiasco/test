@@ -85,3 +85,7 @@ body .quiz-leaderboard-save button { color: inherit; font-size: 13px; }
     body #quizPlayer.quiz-viewport .quiz-result-card:has(.quiz-leaderboard-save) .quiz-result-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding-top: 4px; position: static; }
     body #quizPlayer.quiz-viewport .quiz-result-card:has(.quiz-leaderboard-save) .quiz-result-actions button { min-height: 44px; padding: 8px 6px; font-size: 11px; line-height: 1.4; }
 }
+
+body .quiz-leaderboard-picker {display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 1rem 0; font-weight: 700}
+body .quiz-leaderboard-picker select {max-width: 100%; min-width: 0; min-height: 44px; padding: .5rem; border: 1px solid var(--leaderboard-line); border-radius: .5rem; background: var(--leaderboard-bg); color: var(--leaderboard-text); font: inherit}
+body .quiz-ranking-btn {min-height: 44px; padding: .65rem 1rem}

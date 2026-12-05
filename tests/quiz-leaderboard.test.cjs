@@ -19,6 +19,7 @@ function fixture() {
     w.supabaseClient = { rpc: async (name, args) => { calls.push({ name, args: args && JSON.parse(JSON.stringify(args)) }); return handler(name, args); } };
     w.confirm = message => { confirmations.push(message); return true; };
     run('js/site/quiz-leaderboard.js');
+    w.QuizLeaderboard.setGames([{id:'quiz-a',title:'Joc A'},{id:'quiz-b',title:'Joc B'}]);
     const boards = () => [...w.document.querySelectorAll('[data-quiz-leaderboard]')];
     const result = () => {
         const holder = w.document.getElementById('quizRezultat'); holder.classList.remove('ascuns');
@@ -96,16 +97,16 @@ test('only an admin can confirm a reset, pending clicks do not duplicate it and 
     try {
         let rows = [{ user_id: 'student-a', display_name: 'Ana', points: 5, games: 1 }];
         const saving = deferred();
-        f.rpc(name => name === 'reset_quiz_leaderboard' ? saving.promise : Promise.resolve({ data: rows }));
+        f.rpc(name => name === 'reset_quiz_game_leaderboard' ? saving.promise : Promise.resolve({ data: rows }));
         await f.login('admin', 'admin-a');
         assert.equal(f.boards()[1].hidden, false);
         f.w.confirm = () => false; assert.equal(await f.api.reset(), false);
-        assert.equal(f.calls.filter(call => call.name === 'reset_quiz_leaderboard').length, 0);
+        assert.equal(f.calls.filter(call => call.name === 'reset_quiz_game_leaderboard').length, 0);
         f.w.confirm = message => { f.confirmations.push(message); return true; };
         const pending = f.api.reset(); assert.equal(await f.api.reset(), false);
         assert.equal(f.boards()[1].querySelector('[data-leaderboard-reset]').disabled, true);
         rows = []; saving.resolve({ data: null }); assert.equal(await pending, true);
-        assert.equal(f.calls.filter(call => call.name === 'reset_quiz_leaderboard').length, 1);
+        assert.equal(f.calls.filter(call => call.name === 'reset_quiz_game_leaderboard').length, 1);
         assert.equal(f.confirmations.length, 1);
         for (const board of f.boards()) assert.match(board.querySelector('[data-leaderboard-content]').textContent, /Clasamentul este gol/);
         assert.match(f.boards()[1].querySelector('[data-leaderboard-admin-status]').textContent, /a fost golit/);
@@ -115,7 +116,7 @@ test('only an admin can confirm a reset, pending clicks do not duplicate it and 
 test('a rejected reset retains entries and reports failure without announcing successful deletion', async () => {
     const f = fixture();
     try {
-        f.rpc(async name => name === 'reset_quiz_leaderboard' ? { error: { message: 'forbidden' } }
+        f.rpc(async name => name === 'reset_quiz_game_leaderboard' ? { error: { message: 'forbidden' } }
             : { data: [{ user_id: 'a', display_name: 'Ana', points: 2, games: 1 }] });
         await f.login('admin', 'admin-a'); assert.equal(await f.api.reset(), false);
         assert.match(f.content().textContent, /Ana/);
@@ -128,7 +129,7 @@ test('a pending admin reset cannot overwrite another user session when it comple
     const f = fixture();
     try {
         const write = deferred();
-        f.rpc(name => name === 'reset_quiz_leaderboard' ? write.promise : Promise.resolve({ data: [] }));
+        f.rpc(name => name === 'reset_quiz_game_leaderboard' ? write.promise : Promise.resolve({ data: [] }));
         await f.login('admin', 'admin-a'); const pending = f.api.reset();
         await f.login('elev', 'student-b'); write.resolve({ data: null }); assert.equal(await pending, false);
         assert.equal(f.boards()[1].hidden, true);
@@ -186,4 +187,35 @@ test('teacher and admin practice results never contribute student leaderboard po
         for (const role of ['profesor', 'admin']) { await f.login(role); f.result(); assert.equal(await f.api.submit(score), false); }
         assert.equal(f.calls.filter(call => call.name === 'submit_quiz_score').length, 0);
     } finally { f.close(); }
+});
+
+test('each game requests its own ranking and ignores a late response from the previous game', async () => {
+    const f = fixture();
+    try {
+        const old = deferred();
+        f.rpc((name,args) => args?.p_quiz_id === 'quiz-a' ? old.promise : Promise.resolve({data:[{user_id:'student-b',display_name:'Joc B',points:4,games:1}]}));
+        await f.login();
+        f.api.selectGame('quiz-b'); await turn();
+        old.resolve({data:[{display_name:'Joc A',points:99,games:1}]}); await turn();
+        assert.match(f.content().textContent,/Joc B/); assert.doesNotMatch(f.content().textContent,/Joc A/);
+        assert.ok(f.calls.some(c=>c.name==='get_quiz_game_leaderboard' && c.args.p_quiz_id==='quiz-b'));
+        assert.ok(f.boards().every(b=>b.querySelector('select').value==='quiz-b'));
+    } finally {f.close();}
+});
+test('admin reset targets only the selected game', async () => {
+    const f=fixture();
+    try {
+        await f.login('admin'); f.api.selectGame('quiz-b'); await turn(); await f.api.reset();
+        const call=f.calls.find(c=>c.name==='reset_quiz_game_leaderboard');
+        assert.equal(call.args.p_quiz_id,'quiz-b');
+        assert.match(f.confirmations[0],/Joc B/);
+    } finally {f.close();}
+});
+test('missing database migration shows an explicit setup message instead of mixed global scores', async () => {
+    const f=fixture();
+    try {
+        f.rpc(async()=>({error:{code:'PGRST202'}}));await f.login();
+        assert.match(f.content().textContent,/activarea în baza de date/);
+        assert.equal(f.content().querySelectorAll('li').length,0);
+    } finally {f.close();}
 });

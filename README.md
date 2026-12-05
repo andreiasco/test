@@ -318,3 +318,13 @@ Notă: extragerea folosește PDF.js și funcționează pentru PDF-uri cu text se
 # Manuale digitale
 
 Secțiunea Elevi → Manuale digitale organizează manualele pe clase (IX–XII) și alfabetic după materie și titlu. Administrare: Resurse elevi → Manuale digitale. Rulează `supabase/manuale-digitale.sql` în SQL Editor; pașii sunt în [instrucțiunile de configurare](supabase/MANUALE_DIGITALE.md).
+
+# Clasament separat pentru fiecare joc și Match-up turcoaz
+
+Clasamentul se alege după jocul publicat, prin butonul „Clasament” din catalog sau selectorul de joc. La pornirea unui joc se selectează automat clasamentul său. Resetarea administratorului afectează doar jocul selectat. Match-up are un fundal în degrade albastru-petrol și turcoaz; etichetele mobile rămân colorate, iar indiciile au text alb pe fundal transparent.
+
+**Activare în Supabase:** după `supabase/quiz-leaderboard.sql`, rulează `supabase/quiz-game-leaderboard.sql` în SQL Editor, apoi reîncarcă pagina. Fără această migrare, interfața afișează că separarea pe jocuri așteaptă activarea. Publicarea pe GitHub Pages nu execută migrările Supabase.
+
+Totalurile istorice rămân în tabela veche. Nu pot fi împărțite retrospectiv, deoarece chitanțele vechi nu identifică jocul. După migrare, rezultatele noi se acumulează separat pe joc; chitanțele existente previn dublarea lor. Migrarea poate fi rulată din nou fără pierderea punctajelor.
+
+Verificare: `node --test tests/quiz-game-leaderboard-db.test.cjs tests/quiz-leaderboard-db.test.cjs tests/quiz-leaderboard.test.cjs tests/match-up.test.cjs` (necesită jsdom și @electric-sql/pglite).
