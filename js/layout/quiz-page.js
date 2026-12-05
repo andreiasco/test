@@ -79,18 +79,19 @@ function renderMatchUp(stage, questions, complete) {
     game.append(board, status);
     stage.replaceChildren(game);
     const pairs = shuffle(questions.map(q => [q.text, q.target]));
-    const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți începe din oricare coloană. După prima alegere, selectează perechea din cealaltă coloană. Punctajul se stabilește la prima verificare.";
+    const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți și să atingi o etichetă și un indiciu, în orice ordine. Punctajul se stabilește la prima verificare.";
     board.innerHTML = `<style>
-        alma-match-up .match-bank, alma-match-up .match-rows {display:grid;gap:.65rem;margin:.75rem 0}
-        alma-match-up .match-columns {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(.5rem,2vw,1.25rem)}
-        alma-match-up .match-bank {align-content:start}
-        alma-match-up .match-bank .match-tile[data-used] {border-style:dotted}
-        alma-match-up .match-tile:disabled:not([aria-pressed=true]) {opacity:.65;cursor:default}
-        @media(max-width:650px){alma-match-up .match-columns .match-row {grid-template-columns:minmax(0,1fr)}}
-        alma-match-up .match-row {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:.75rem;padding:.65rem;border-bottom:1px solid #9293a6}
-        alma-match-up .match-tile {touch-action:none;font:inherit;min-height:44px;padding:.55rem .85rem;border-radius:.65rem;overflow-wrap:anywhere;white-space:normal}
-        alma-match-up .match-tile[data-id] {color:#261b50;background:#eae5ff;border:2px solid #7765ae;cursor:grab;touch-action:none;user-select:none}
-        alma-match-up .match-tile:not([data-id]) {color:inherit;background:transparent;border:2px dashed #88849e}
+        alma-match-up {display:block}
+        alma-match-up .match-columns {background:#f4e3bf;color:#332719;border:2px solid #aa8555;border-radius:12px;padding:clamp(.65rem,2vw,1.3rem)}
+        alma-match-up .match-bank {display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;background:#fff8e9;padding:.7rem;border-radius:8px;margin-bottom:1rem}
+        alma-match-up .match-bank:empty {display:none}
+        alma-match-up .match-rows {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.65rem 1rem}
+        alma-match-up .match-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:stretch;gap:.45rem}
+        alma-match-up .match-tile {touch-action:none;font:inherit;min-height:44px;padding:.5rem;border-radius:.45rem;overflow-wrap:anywhere;white-space:normal;color:inherit}
+        alma-match-up .match-tile:disabled:not([aria-pressed=true]) {opacity:.68}
+        alma-match-up .match-tile[data-id] {color:#261a2a;background:var(--card-color);border:1px solid #715c4c;box-shadow:0 2px 2px #50331c36;cursor:grab;user-select:none}
+        alma-match-up .match-empty {border:2px dashed #846847;background:#fffaef}
+        alma-match-up .match-clue {border:0;background:transparent;text-align:left;cursor:pointer}
         alma-match-up .match-tile[aria-pressed=true],alma-match-up .match-over {outline:3px solid #aa7000;outline-offset:2px}
         alma-match-up .match-tile[data-result=correct] {background:#d7f4df;color:#114624;border-color:#36814b}
         alma-match-up .match-tile[data-result=wrong] {background:#ffe5df;color:#74291e;border-color:#ad5145}
@@ -115,24 +116,32 @@ function renderMatchUp(stage, questions, complete) {
             b.dataset.id = id;
         }
         b.setAttribute("aria-pressed", "false");
-        if (slot === null && slots.includes(id)) {
-            b.setAttribute("data-used", "");
-            b.title = "Etichetă deja așezată";
+        if (id !== null) {
+            const colors = ["#fee487", "#a9dfca", "#b9dafa", "#efbada", "#d0c4f6"];
+            b.style.setProperty("--card-color", colors[id % colors.length]);
+            b.textContent = labels[id];
+        } else {
+            b.textContent = pairs[slot][0];
+            b.classList.add("match-clue");
         }
-        b.textContent = id === null ? "Așază aici" : labels[id];
-        if (slot !== null) b.setAttribute("aria-label", pairs[slot][0] + " — " + b.textContent);
         return b;
     };
     function draw() {
-        bank.replaceChildren(...order.map(id => buttonFor(id, null)));
+        bank.replaceChildren(...order.filter(id => !slots.includes(id)).map(id => buttonFor(id, null)));
         rows.replaceChildren();
-        pairs.forEach(([clue], i) => {
+        pairs.forEach((_, i) => {
             const row = document.createElement("div");
             row.className = "match-row";
             row.dataset.row = i;
-            const text = document.createElement("span");
-            text.textContent = clue;
-            row.append(text, buttonFor(slots[i], i));
+            const clueButton = buttonFor(null, i);
+            if (slots[i] === null) {
+                const space = document.createElement("span");
+                space.className = "match-empty";
+                space.setAttribute("aria-hidden", "true");
+                row.append(space, clueButton);
+            } else {
+                row.append(buttonFor(slots[i], null), clueButton);
+            }
             rows.append(row);
         });
         check.disabled = slots.includes(null);
@@ -156,15 +165,17 @@ function renderMatchUp(stage, questions, complete) {
         tile.setAttribute("aria-pressed", "true");
         board.querySelectorAll(".match-tile").forEach(other => { other.disabled = other !== tile && sideOf(other) === side; });
         check.disabled = true;
-        status.textContent = side === "clue" ? "Alege o etichetă din stânga." : "Alege un indiciu din dreapta.";
+        status.textContent = side === "clue" ? "Alege eticheta potrivită." : "Alege indiciul potrivit.";
     }
     function pairWith(tile) {
         if (!selected || sideOf(tile) === selected.side) return;
         if (selected.side === "label") place(selected.index, Number(tile.dataset.slot));
         else place(Number(tile.dataset.id), selected.index);
     }
-    function tileAt(element) {
-        return element?.closest(".match-tile") || element?.closest("[data-row]")?.querySelector(".match-tile");
+    function tileAt(element, dropping = false) {
+        const row = element?.closest("[data-row]");
+        if (dropping && selected?.side === "label" && row) return row.querySelector("[data-slot]");
+        return element?.closest(".match-tile") || row?.querySelector("[data-slot]");
     }
     board.onclick = e => {
         if (finished || suppressClick) return;
@@ -180,7 +191,7 @@ function renderMatchUp(stage, questions, complete) {
         tile.setPointerCapture(e.pointerId);
     };
     const targetAt = e => {
-        const tile = tileAt(document.elementFromPoint(e.clientX, e.clientY));
+        const tile = tileAt(document.elementFromPoint(e.clientX, e.clientY), true);
         return tile && board.contains(tile) && selected && sideOf(tile) !== selected.side ? tile : null;
     };
     board.onpointermove = e => {
@@ -220,7 +231,7 @@ function renderMatchUp(stage, questions, complete) {
             score += Number(ok);
             b.dataset.result = ok ? "correct" : "wrong";
             const mark = ok ? "Corect" : "Greșit";
-            b.textContent = (ok ? "✓ " : "✗ ") + labels[slots[i]];
+            b.textContent = (ok ? "✓ " : "✗ ") + pairs[i][0];
             b.setAttribute("aria-label", pairs[i][0] + " — " + labels[slots[i]] + ". " + mark);
         });
         if (firstScore === null) firstScore = score;
