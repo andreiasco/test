@@ -1,4 +1,4 @@
-// Formular pentru crearea și editarea celor patru tipuri de quiz.
+// Formular pentru crearea și editarea jocurilor.
 const ADMIN_QUIZ_FORM_HTML = `
 <section class="admin-section admin-quiz-section">
     <div class="admin-section-heading">
@@ -16,6 +16,7 @@ const ADMIN_QUIZ_FORM_HTML = `
             <label class="quiz-mode-option"><input type="radio" name="quizMode" value="castle_true_false"><span><b>✅ Adevărat / Fals</b><small>Doar afirmații adevărate sau false.</small></span></label>
             <label class="quiz-mode-option"><input type="radio" name="quizMode" value="castle_hangman"><span><b>🪢 Spânzurătoarea</b><small>Desen și cuvânt de descoperit, cu 6 vieți.</small></span></label>
             <label class="quiz-mode-option"><input type="radio" name="quizMode" value="castle_ordering"><span><b>🔀 Pune în ordine</b><small>Cuvinte de așezat în ordinea corectă.</small></span></label>
+            <label class="quiz-mode-option"><input type="radio" name="quizMode" value="match_up"><span><b>🧩 Match Up</b><small>Asocierea etichetelor cu indiciile create de tine.</small></span></label>
         </div>
         <input type="hidden" id="quizGameMode" value="castle_choice">
 

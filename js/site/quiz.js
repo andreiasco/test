@@ -33,7 +33,7 @@ function inchideContainerQuizPreview() {
 }
 const QUIZ_MONSTERS = { goblin: { name: "Goblinul", icon: "👹" }, bat: { name: "Liliacul uriaș", icon: "🦇" }, skeleton: { name: "Scheletul", icon: "💀" }, spider: { name: "Păianjenul uriaș", icon: "🕷️" }, knight: { name: "Cavalerul blestemat", icon: "🛡️" }, ghost: { name: "Fantoma", icon: "👻" }, golem: { name: "Golemul", icon: "🪨" }, wizard: { name: "Vrăjitorul întunecat", icon: "🧙" }, demon: { name: "Demonul", icon: "😈" }, dragon: { name: "Dragonul", icon: "🐉" } };
 const QUIZ_POINTS_PER_CORRECT = 1;
-const QUIZ_MODES = { castle_choice: { label: "Alege răspunsul", icon: "🎯", type: "multiple_choice" }, castle_true_false: { label: "Adevărat / Fals", icon: "✅", type: "true_false" }, castle_hangman: { label: "Spânzurătoarea", icon: "🪢", type: "hangman" }, castle_ordering: { label: "Pune în ordine", icon: "🔀", type: "ordering" }, castle_adventure: { label: "Alege răspunsul", icon: "🎯", type: "multiple_choice" } };
+const QUIZ_MODES = { match_up: { label: "Match Up", icon: "🧩", type: "match_up" }, castle_choice: { label: "Alege răspunsul", icon: "🎯", type: "multiple_choice" }, castle_true_false: { label: "Adevărat / Fals", icon: "✅", type: "true_false" }, castle_hangman: { label: "Spânzurătoarea", icon: "🪢", type: "hangman" }, castle_ordering: { label: "Pune în ordine", icon: "🔀", type: "ordering" }, castle_adventure: { label: "Alege răspunsul", icon: "🎯", type: "multiple_choice" } };
 function escapeQuizHtml(v) { return String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;"); }
 function stripDiacritics(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase(); }
 function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -55,17 +55,24 @@ function normalizeazaIntrebariQuiz(raw, gameMode) {
                 if (["ADEVARAT", "TRUE", "DA"].includes(selected)) base.correctIndex = 0;
                 if (["FALS", "FALSE", "NU"].includes(selected)) base.correctIndex = 1;
             }
-        } else if (type === "hangman") base.target = String(item?.target || item?.answer || "").trim();
+        } else if (type === "hangman" || type === "match_up") base.target = String(item?.target || item?.answer || "").trim();
         else if (type === "ordering") base.items = (Array.isArray(item?.items) ? item.items : Array.isArray(item?.answers) ? item.answers : []).map(x => String(x || "").trim()).filter(Boolean);
         return base;
     }).filter(q => {
         if (!q.text) return false;
+        if (q.type === "match_up") return Boolean(q.target);
         if (q.type === "hangman") return q.target.length >= 2 && [...q.target].some(hangmanGuessable);
         if (q.type === "ordering") return q.items.length >= 2;
         return q.answers?.length >= 2 && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < q.answers.length;
     });
 }
-function normalizeazaQuiz(q) {
+// Existing databases accept castle_ordering; each authored pair carries its own match_up type.
+function decodeMatchUpMode(q) {
+    return q?.game_mode === "castle_ordering" && q.questions?.[0]?.type === "match_up"
+        ? { ...q, game_mode: "match_up" } : q;
+}
+function normalizeazaQuiz(raw) {
+    const q = decodeMatchUpMode(raw);
     const game_mode = QUIZ_MODES[q?.game_mode] ? q.game_mode : "castle_choice";
     const questions = normalizeazaIntrebariQuiz(q?.questions, game_mode);
     if (questions.length && quizHasAdventure({ game_mode })) questions[questions.length - 1].boss = true;
@@ -86,14 +93,14 @@ function randareListaQuizuri() {
         if (!groups.has(meta.type)) groups.set(meta.type, { meta, quizzes: [] });
         groups.get(meta.type).quizzes.push(q);
     });
-    const order = ["multiple_choice", "true_false", "hangman", "ordering"];
+    const order = ["multiple_choice", "true_false", "hangman", "ordering", "match_up"];
     lista.innerHTML = order.filter(type => groups.has(type)).map(type => {
         const { meta, quizzes } = groups.get(type);
         const cards = quizzes.map((q, i) => {
             const m = modeMeta(q), adventure = quizHasAdventure(q), grade = q.grade === "general" ? "General" : `Clasa a ${q.grade}-a`;
             const world = adventure ? `<span class="quiz-world-badge">${almaIcon(quizWorldMeta(q.world_theme).icon)}${quizWorldMeta(q.world_theme).label}</span>` : "";
             const lifeLabel = m.type === "hangman" ? "6 vieți pentru fiecare cuvânt" : "3 vieți";
-            return `<article class="interactive-quiz-card castle-quiz-card" style="--quiz-delay:${Math.min(i * 70, 420)}ms"><div class="interactive-quiz-icon">${m.icon}</div><div class="interactive-quiz-copy"><div class="interactive-quiz-meta"><span>${escapeQuizHtml(grade)}</span><span>${m.label}</span>${world}<span>${q.questions.length} provocări</span><span>❤️ ${lifeLabel}</span><span>${diff[q.difficulty] || "Mediu"}</span></div><h3>${escapeQuizHtml(q.title)}</h3><p>${escapeQuizHtml(q.description || (adventure ? "Explorează nivelul și treci de toate provocările." : "Exersează în ritmul jocului ales."))}</p></div><button type="button" class="quiz-start-btn" data-quiz-id="${escapeQuizHtml(q.id)}">${adventure ? "🎬 Începe aventura" : "▶ Începe jocul"}</button></article>`;
+            return `<article class="interactive-quiz-card castle-quiz-card" style="--quiz-delay:${Math.min(i * 70, 420)}ms"><div class="interactive-quiz-icon">${m.icon}</div><div class="interactive-quiz-copy"><div class="interactive-quiz-meta"><span>${escapeQuizHtml(grade)}</span><span>${m.label}</span>${world}<span>${q.questions.length} ${m.type === "match_up" ? "perechi" : "provocări"}</span>${m.type === "match_up" ? "" : `<span>❤️ ${lifeLabel}</span>`}<span>${diff[q.difficulty] || "Mediu"}</span></div><h3>${escapeQuizHtml(q.title)}</h3><p>${escapeQuizHtml(q.description || (adventure ? "Explorează nivelul și treci de toate provocările." : "Exersează în ritmul jocului ales."))}</p></div><button type="button" class="quiz-start-btn" data-quiz-id="${escapeQuizHtml(q.id)}">${adventure ? "🎬 Începe aventura" : "▶ Începe jocul"}</button></article>`;
         }).join("");
         return `<details class="alma-category quiz-type-menu"><summary><span class="alma-icon" aria-hidden="true">${meta.icon}</span><span><strong>${meta.label}</strong><small>${quizzes.length} ${quizzes.length === 1 ? 'quiz disponibil' : 'quiz-uri disponibile'}</small></span><span class="alma-chevron" aria-hidden="true">+</span></summary><div class="quiz-type-list">${cards}</div></details>`;
     }).join("");
@@ -147,6 +154,14 @@ async function pornesteQuizCuDate(raw, preview = false) {
     if (quizActiv !== q || quizLaunchVersion !== launchVersion) return;
     if (adventure) await afiseazaDialogCastel("world", "Urmează traseul din " + quizWorldMeta(q.world_theme).label + ". La fiecare oprire te așteaptă un adversar și o provocare. Ai 3 vieți.", 1700);
     if (quizActiv !== q || quizLaunchVersion !== launchVersion) return;
+    if (q.game_mode === "match_up") {
+        renderMatchUp(stage, q.questions, score => {
+            if (quizActiv !== q || quizLaunchVersion !== launchVersion) return;
+            quizCorecte = score;
+            finalizeazaQuiz(true);
+        });
+        return;
+    }
     await randareIntrebareQuiz();
 }
 function resetTraseuQuiz() {
@@ -493,7 +508,7 @@ async function finalizeazaQuiz(victorie = true, gameOver = false) {
         inregistreazaRezultatQuiz({ quizId: activeQuiz.id, title: activeQuiz.title, score: totalScore, correct: quizCorecte, total, won: victorie });
     }
     const pointsLabel = totalScore === 1 ? "punct" : "puncte";
-    rez.innerHTML = `<div class="quiz-result-card quiz-result-pop castle-result ${gameOver ? "game-over" : "victory"}"><div class="quiz-result-medal">${gameOver ? "💀" : "🏆"}</div><p>${gameOver ? "JOC ÎNCHEIAT" : quizHasAdventure(activeQuiz) ? "TRASEU ÎNCHEIAT!" : "JOC ÎNCHEIAT!"}</p><h3>${escapeQuizHtml(activeQuiz.title)}</h3><div class="quiz-result-score">${totalScore} <small>${pointsLabel}</small></div><div class="castle-result-stats"><span>✅ ${quizCorecte} / ${total} răspunsuri corecte</span><span class="quiz-score-calculation">${quizCorecte} × ${QUIZ_POINTS_PER_CORRECT} = ${totalScore} ${pointsLabel}</span><span>❤️ ${quizVieti} vieți rămase</span></div><div class="quiz-result-actions"><button type="button" id="quizRetryButton">↻ Încearcă din nou</button><button type="button" id="quizBackButton" class="secondary">← Înapoi la jocuri</button></div></div>`;
+    rez.innerHTML = `<div class="quiz-result-card quiz-result-pop castle-result ${gameOver ? "game-over" : "victory"}"><div class="quiz-result-medal">${gameOver ? "💀" : "🏆"}</div><p>${gameOver ? "JOC ÎNCHEIAT" : quizHasAdventure(activeQuiz) ? "TRASEU ÎNCHEIAT!" : "JOC ÎNCHEIAT!"}</p><h3>${escapeQuizHtml(activeQuiz.title)}</h3><div class="quiz-result-score">${totalScore} <small>${pointsLabel}</small></div><div class="castle-result-stats"><span>✅ ${quizCorecte} / ${total} răspunsuri corecte</span><span class="quiz-score-calculation">${quizCorecte} × ${QUIZ_POINTS_PER_CORRECT} = ${totalScore} ${pointsLabel}</span>${activeQuiz.game_mode === "match_up" ? "" : `<span>❤️ ${quizVieti} vieți rămase</span>`}</div><div class="quiz-result-actions"><button type="button" id="quizRetryButton">↻ Încearcă din nou</button><button type="button" id="quizBackButton" class="secondary">← Înapoi la jocuri</button></div></div>`;
     rez.classList.remove("ascuns");
     document.getElementById("quizRetryButton")?.addEventListener("click", () => pornesteQuizCuDate(activeQuiz, preview));
     document.getElementById("quizBackButton")?.addEventListener("click", inchideQuizPlayer);
