@@ -122,19 +122,23 @@ class AlmaMatchUp extends HTMLElement {
             const { data } = await supabaseClient.auth.getSession();
             if (!data?.session) { afiseazaLogin(); return; }
             const pairs = shuffle(sets.get(select.value)).slice(0, 5);
-            const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți și să selectezi eticheta, apoi caseta.";
+            const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți începe din oricare coloană. După prima alegere, selectează perechea din cealaltă coloană.";
             board.innerHTML = `<style>
                 alma-match-up .match-bank, alma-match-up .match-rows {display:grid;gap:.65rem;margin:.75rem 0}
-                alma-match-up .match-bank {display:flex;flex-wrap:wrap}
+                alma-match-up .match-columns {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:clamp(.5rem,2vw,1.25rem)}
+                alma-match-up .match-bank {align-content:start}
+                alma-match-up .match-bank .match-tile[data-used] {border-style:dotted}
+                alma-match-up .match-tile:disabled:not([aria-pressed=true]) {opacity:.65;cursor:default}
+                @media(max-width:650px){alma-match-up .match-columns .match-row {grid-template-columns:minmax(0,1fr)}}
                 alma-match-up .match-row {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:.75rem;padding:.65rem;border-bottom:1px solid #9293a6}
-                alma-match-up .match-tile {font:inherit;min-height:44px;padding:.55rem .85rem;border-radius:.65rem;overflow-wrap:anywhere;white-space:normal}
+                alma-match-up .match-tile {touch-action:none;font:inherit;min-height:44px;padding:.55rem .85rem;border-radius:.65rem;overflow-wrap:anywhere;white-space:normal}
                 alma-match-up .match-tile[data-id] {color:#261b50;background:#eae5ff;border:2px solid #7765ae;cursor:grab;touch-action:none;user-select:none}
                 alma-match-up .match-tile:not([data-id]) {color:inherit;background:transparent;border:2px dashed #88849e}
                 alma-match-up .match-tile[aria-pressed=true],alma-match-up .match-over {outline:3px solid #aa7000;outline-offset:2px}
                 alma-match-up .match-tile[data-result=correct] {background:#d7f4df;color:#114624;border-color:#36814b}
                 alma-match-up .match-tile[data-result=wrong] {background:#ffe5df;color:#74291e;border-color:#ad5145}
                 .match-drag-copy {position:fixed;pointer-events:none;z-index:99999;background:#40306a;color:white;border-radius:.6rem;padding:.6rem;max-width:45vw;box-shadow:0 3px 12px #0004}
-            </style><p class="match-instructions"></p><div class="match-bank" aria-label="Etichete disponibile"></div><div class="match-rows"></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
+            </style><p class="match-instructions"></p><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
             board.querySelector(".match-instructions").textContent = instructions;
             start.textContent = "Joacă din nou";
             status.textContent = "";
@@ -152,14 +156,18 @@ class AlmaMatchUp extends HTMLElement {
                 if (slot !== null) b.dataset.slot = slot;
                 if (id !== null) {
                     b.dataset.id = id;
-                    b.setAttribute("aria-pressed", String(selected === id));
+                }
+                b.setAttribute("aria-pressed", "false");
+                if (slot === null && slots.includes(id)) {
+                    b.setAttribute("data-used", "");
+                    b.title = "Etichetă deja așezată";
                 }
                 b.textContent = id === null ? "Așază aici" : labels[id];
                 if (slot !== null) b.setAttribute("aria-label", pairs[slot][0] + " — " + b.textContent);
                 return b;
             };
             function draw() {
-                bank.replaceChildren(...order.filter(id => !slots.includes(id)).map(id => buttonFor(id, null)));
+                bank.replaceChildren(...order.map(id => buttonFor(id, null)));
                 rows.replaceChildren();
                 pairs.forEach(([clue], i) => {
                     const row = document.createElement("div");
@@ -183,44 +191,56 @@ class AlmaMatchUp extends HTMLElement {
             }
             draw();
             let drag = null, suppressClick = false;
-            const tileAt = e => e.target.closest(".match-tile");
+            const sideOf = tile => tile.hasAttribute("data-slot") ? "clue" : "label";
+            function selectTile(tile) {
+                if (selected) return;
+                const side = sideOf(tile);
+                selected = {side, index:Number(side === "clue" ? tile.dataset.slot : tile.dataset.id)};
+                tile.setAttribute("aria-pressed", "true");
+                board.querySelectorAll(".match-tile").forEach(other => { other.disabled = other !== tile && sideOf(other) === side; });
+                check.disabled = true;
+                status.textContent = side === "clue" ? "Alege o etichetă din stânga." : "Alege un indiciu din dreapta.";
+            }
+            function pairWith(tile) {
+                if (!selected || sideOf(tile) === selected.side) return;
+                if (selected.side === "label") place(selected.index, Number(tile.dataset.slot));
+                else place(Number(tile.dataset.id), selected.index);
+            }
+            function tileAt(element) {
+                return element?.closest(".match-tile") || element?.closest("[data-row]")?.querySelector(".match-tile");
+            }
             board.onclick = e => {
                 if (finished || suppressClick) return;
-                const tile = tileAt(e);
-                if (!tile) return;
-                if (selected !== null && tile.hasAttribute("data-slot")) {
-                    place(selected, Number(tile.dataset.slot));
-                } else if (tile.hasAttribute("data-id")) {
-                    const id = Number(tile.dataset.id);
-                    selected = selected === id ? null : id;
-                    board.querySelectorAll("[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.id) === selected)));
-                    status.textContent = selected === null ? "" : "Alege caseta pentru „" + labels[id] + "”.";
-                }
+                const tile = tileAt(e.target);
+                if (!tile || tile.disabled) return;
+                if (selected) pairWith(tile);
+                else selectTile(tile);
             };
             board.onpointerdown = e => {
-                const tile = tileAt(e);
-                if (finished || drag || e.button !== 0 || !tile?.hasAttribute("data-id")) return;
-                drag = {id:Number(tile.dataset.id), pointer:e.pointerId, x:e.clientX, y:e.clientY, tile};
+                const tile = tileAt(e.target);
+                if (finished || selected || drag || e.button !== 0 || !tile || tile.disabled) return;
+                drag = {pointer:e.pointerId, x:e.clientX, y:e.clientY, tile};
                 tile.setPointerCapture(e.pointerId);
             };
-            const rowAt = e => {
-                const row = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-row]");
-                return row && rows.contains(row) ? row : null;
+            const targetAt = e => {
+                const tile = tileAt(document.elementFromPoint(e.clientX, e.clientY));
+                return tile && board.contains(tile) && selected && sideOf(tile) !== selected.side ? tile : null;
             };
             board.onpointermove = e => {
                 if (!drag || drag.pointer !== e.pointerId) return;
                 if (!drag.copy) {
                     if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+                    selectTile(drag.tile);
                     drag.copy = document.createElement("span");
                     drag.copy.className = "match-drag-copy";
                     drag.copy.setAttribute("aria-hidden", "true");
-                    drag.copy.textContent = labels[drag.id];
+                    drag.copy.textContent = selected.side === "label" ? labels[selected.index] : pairs[selected.index][0];
                     board.append(drag.copy);
                 }
                 drag.copy.style.left = (e.clientX + 8) + "px";
                 drag.copy.style.top = (e.clientY + 8) + "px";
                 drag.over?.classList.remove("match-over");
-                drag.over = rowAt(e);
+                drag.over = targetAt(e);
                 drag.over?.classList.add("match-over");
             };
             board.onpointerup = board.onpointercancel = e => {
@@ -232,11 +252,11 @@ class AlmaMatchUp extends HTMLElement {
                 current.over?.classList.remove("match-over");
                 suppressClick = true;
                 setTimeout(() => { suppressClick = false; }, 0);
-                const row = e.type === "pointerup" && rowAt(e);
-                if (row) place(current.id, Number(row.dataset.row));
+                const target = e.type === "pointerup" && targetAt(e);
+                if (target) pairWith(target);
             };
             check.onclick = () => {
-                if (finished || slots.includes(null)) return;
+                if (finished || selected || slots.includes(null)) return;
                 let score = 0;
                 rows.querySelectorAll("[data-slot]").forEach((b, i) => {
                     const ok = slots[i] === i;
