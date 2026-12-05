@@ -1,111 +1,111 @@
 @import url("https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap");
 
-alma-match-up {
+body #quizPlayer alma-match-up {
     display: block;
     min-width: 0;
     --hand: "Comic Neue", "Chalkboard SE", "Comic Sans MS", "Trebuchet MS", sans-serif;
 }
-alma-match-up .match-corkboard {
+body #quizPlayer alma-match-up .match-corkboard {
     container-type: inline-size;
     background: linear-gradient(160deg, #71492512, #39201229), url("../assets/match-up/cork.webp") repeat #98633d;
     color: #fffaf1;
     box-shadow: inset 0 0 1.2rem #4c2b1980;
-    padding: clamp(.85rem, 2.3vw, 2rem);
+    padding: clamp(.6rem, 1.5vw, 1.15rem);
     border-radius: .35rem;
 }
-alma-match-up .match-instructions {
+body #quizPlayer alma-match-up .match-instructions {
     color: #fff; background: #422817bb; padding: .5rem .75rem; border-radius: .25rem;
-    margin: 0 auto 1rem; line-height: 1.4; max-width: 75ch;
+    margin: 0 auto .65rem; line-height: 1.4; max-width: 75ch;
 }
-alma-match-up .match-bank {
+body #quizPlayer alma-match-up .match-bank {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
-    max-width: 70rem; margin: 0 auto 1.15rem; padding: .55rem;
+    max-width: 70rem; margin: 0 auto .75rem; padding: .55rem;
     border: 3px solid #fff4dccc; box-shadow: inset 0 0 0 1px #fff3, 0 1px 3px #55351760;
     gap: .6rem; align-items: stretch;
 }
-alma-match-up .match-bank:empty {display: none}
-alma-match-up .match-rows {
+body #quizPlayer alma-match-up .match-bank:empty {display: none}
+body #quizPlayer alma-match-up .match-rows {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .8rem clamp(.8rem, 3vw, 2.8rem);
+    gap: .55rem clamp(.65rem, 2vw, 1.6rem);
 }
-alma-match-up .match-row {
+body #quizPlayer alma-match-up .match-row {
     display: grid; grid-template-columns: minmax(4.5rem, 32%) minmax(0, 1fr);
     gap: .7rem; align-items: center;
 }
-alma-match-up .match-tile, alma-match-up .match-empty {box-sizing: border-box; min-width: 0}
-alma-match-up .match-tile {
+body #quizPlayer alma-match-up .match-tile, body #quizPlayer alma-match-up .match-empty {box-sizing: border-box; min-width: 0}
+body #quizPlayer alma-match-up .match-tile {
     touch-action: none; font-family: var(--hand); line-height: 1.12; white-space: normal;
     overflow-wrap: anywhere; min-height: 44px; margin: 0;
 }
-alma-match-up .match-tile[data-id], alma-match-up .match-drag-copy {
+body #quizPlayer alma-match-up .match-tile[data-id], body #quizPlayer alma-match-up .match-drag-copy {
     position: relative; color: #172138; background-color: var(--card-color);
     background-image: linear-gradient(52deg, #0001, transparent 12%, transparent 85%, #fff5);
     border: 0; border-radius: 2px 3px 4px 1px; box-shadow: 1px 3px 5px #39210fb3;
-    padding: 1.05rem .4rem .5rem; font-size: clamp(1.05rem, 2.5cqw, 1.55rem);
+    padding: 1.05rem .4rem .5rem; font-size: clamp(1rem, 2cqw, 1.3rem);
     font-weight: 700; text-align: center; cursor: grab; user-select: none;
 }
-alma-match-up .match-bank .match-tile {width: 100%; max-width: 10rem; justify-self: center; min-height: clamp(4.75rem, 11cqw, 8rem)}
-alma-match-up .match-tile[data-id]::before {
+body #quizPlayer alma-match-up .match-bank .match-tile {width: 100%; max-width: 10rem; justify-self: center; min-height: clamp(3.75rem, 8cqw, 5.5rem)}
+body #quizPlayer alma-match-up .match-tile[data-id]::before {
     content: ""; position: absolute; top: .17rem; left: calc(50% - .29rem);
     width: .58rem; height: .66rem; border-radius: 45%;
     background: radial-gradient(circle at 34% 23%, #b2ecff 1%, #1885bd 32%, #08547d 64%, #073357 82%);
     box-shadow: 1px 3px 2px #30281a80;
 }
-alma-match-up .match-tile:nth-child(3n+1)::before {filter: hue-rotate(190deg)}
-alma-match-up .match-tile:nth-child(3n)::before {filter: hue-rotate(280deg)}
-alma-match-up .match-empty, alma-match-up .match-row .match-tile[data-id] {
-    width: 100%; aspect-ratio: 1.1; min-height: 3.75rem;
+body #quizPlayer alma-match-up .match-tile:nth-child(3n+1)::before {filter: hue-rotate(190deg)}
+body #quizPlayer alma-match-up .match-tile:nth-child(3n)::before {filter: hue-rotate(280deg)}
+body #quizPlayer alma-match-up .match-empty, body #quizPlayer alma-match-up .match-row .match-tile[data-id] {
+    width: 100%; aspect-ratio: 1.4; min-height: 3rem;
 }
-alma-match-up .match-empty {
+body #quizPlayer alma-match-up .match-empty {
     border: 3px dashed #fff3dacc; border-radius: .65rem;
     background: #603b2316;
 }
-alma-match-up .match-clue {
+body #quizPlayer alma-match-up .match-clue {
     text-align: left; background: none; color: #fff; font-weight: 700;
     text-shadow: 0 1px 3px #472812; border: 0; padding: .3rem .1rem;
-    font-size: clamp(1.15rem, 3cqw, 1.85rem); cursor: pointer;
+    font-size: clamp(1rem, 2.2cqw, 1.45rem); cursor: pointer;
 }
-alma-match-up .match-tile:disabled:not([aria-pressed=true]) {opacity: .75}
-alma-match-up .match-tile[aria-pressed=true], alma-match-up .match-over, alma-match-up .match-tile:focus-visible {
+body #quizPlayer alma-match-up .match-tile:disabled:not([aria-pressed=true]) {opacity: 1}
+body #quizPlayer alma-match-up .match-tile[aria-pressed=true], body #quizPlayer alma-match-up .match-over, body #quizPlayer alma-match-up .match-tile:focus-visible {
     outline: 3px solid #123957; outline-offset: 2px; box-shadow: 0 0 0 5px #fff6cf;
 }
-alma-match-up .match-clue[data-result=correct] {background: none; color: #fff}
-alma-match-up .match-clue[data-result=wrong] {background: none; color: #fff}
-alma-match-up .match-check {
-    display: block; margin: 1.2rem auto 0; color: #fff; background: #503521;
+body #quizPlayer alma-match-up .match-clue[data-result=correct] {background: none; color: #fff}
+body #quizPlayer alma-match-up .match-clue[data-result=wrong] {background: none; color: #fff}
+body #quizPlayer alma-match-up .match-check {
+    display: block; margin: .75rem auto 0; color: #fff; background: #503521;
     border: 1px solid #fff5df; border-radius: .3rem; padding: .55rem 1rem;
 }
-alma-match-up .match-drag-copy {
+body #quizPlayer alma-match-up .match-drag-copy {
     position: fixed; pointer-events: none; z-index: 99999; max-width: 45vw;
     font-family: var(--hand); overflow-wrap: anywhere; transform: rotate(-2deg);
 }
 @container (min-width: 48rem) {
-    alma-match-up .match-bank {grid-template-columns: repeat(auto-fit, minmax(10%, 1fr))}
+    body #quizPlayer alma-match-up .match-bank {grid-template-columns: repeat(auto-fit, minmax(10%, 1fr))}
 }
 @container (max-width: 36rem) {
-    alma-match-up .match-rows {grid-template-columns: minmax(0,1fr)}
-    alma-match-up .match-bank {gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr))}
-    alma-match-up .match-row {grid-template-columns: minmax(4.25rem, 27%) minmax(0,1fr)}
+    body #quizPlayer alma-match-up .match-rows {grid-template-columns: minmax(0,1fr)}
+    body #quizPlayer alma-match-up .match-bank {gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr))}
+    body #quizPlayer alma-match-up .match-row {grid-template-columns: minmax(4.25rem, 27%) minmax(0,1fr)}
 }
 
 /* Comenzi accesibile pentru asociere și corectare. */
-alma-match-up .match-toolbar {
+body #quizPlayer alma-match-up .match-toolbar {
     display: flex; flex-wrap: wrap; align-items: center; gap: .65rem;
-    margin-bottom: 1rem; padding: .65rem; background: #422817dd; border-radius: .35rem;
+    margin-bottom: .65rem; padding: .45rem; background: #422817dd; border-radius: .35rem;
 }
-alma-match-up .match-progress {flex: 1 1 14rem; font-weight: 700}
-alma-match-up .match-toolbar button {
+body #quizPlayer alma-match-up .match-progress {flex: 1 1 14rem; font-weight: 700}
+body #quizPlayer alma-match-up .match-toolbar button {
     min-height: 44px; padding: .5rem .75rem; border: 1px solid #fff5df;
     border-radius: .3rem; background: #503521; color: #fff; cursor: pointer;
     font: inherit;
 }
-alma-match-up .match-toolbar button:disabled, alma-match-up .match-check:disabled {opacity: .6; cursor: default}
-alma-match-up .match-toolbar button:focus-visible, alma-match-up .match-check:focus-visible {
+body #quizPlayer alma-match-up .match-toolbar button:disabled, body #quizPlayer alma-match-up .match-check:disabled {opacity: .6; cursor: default}
+body #quizPlayer alma-match-up .match-toolbar button:focus-visible, body #quizPlayer alma-match-up .match-check:focus-visible {
     outline: 3px solid #fff38a; outline-offset: 3px;
 }
-alma-match-up > [role=status] {line-height: 1.5; font-weight: 700}
-alma-match-up .match-tile {transition: background-color .15s, box-shadow .15s}
+body #quizPlayer alma-match-up > [role=status] {line-height: 1.5; font-weight: 700}
+body #quizPlayer alma-match-up .match-tile {transition: background-color .15s, box-shadow .15s}
 @media (prefers-reduced-motion: reduce) {
-    alma-match-up .match-tile {transition: none}
+    body #quizPlayer alma-match-up .match-tile {transition: none}
 }

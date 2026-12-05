@@ -81,7 +81,7 @@ function renderMatchUp(stage, questions, complete) {
     const pairs = shuffle(questions.map(q => [q.text, q.target]));
     const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți și să atingi o etichetă și un indiciu, în orice ordine. Apasă din nou sau Escape pentru a anula selecția. Punctajul se stabilește la prima verificare.";
     board.className = "match-corkboard";
-    board.innerHTML = `<link rel="stylesheet" href="css/match-up.css?v=colorful-labels-4"><p class="match-instructions"></p><div class="match-toolbar"><span class="match-progress" role="status"></span><button type="button" class="match-undo" disabled>Anulează ultima mutare</button><button type="button" class="match-cancel" disabled>Anulează selecția</button></div><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
+    board.innerHTML = `<link rel="stylesheet" href="css/match-up.css?v=compact-colors-5"><p class="match-instructions"></p><div class="match-toolbar"><span class="match-progress" role="status"></span><button type="button" class="match-undo" disabled>Anulează ultima mutare</button><button type="button" class="match-cancel" disabled>Anulează selecția</button></div><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
     board.querySelector(".match-instructions").textContent = instructions;
 
     status.textContent = "";
