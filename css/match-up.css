@@ -124,27 +124,27 @@ body #quizPlayer alma-match-up .match-corkboard::after {
 }
 body #quizPlayer alma-match-up .match-corkboard::before {
     background:
-        radial-gradient(ellipse at 20% 30%, #77edd638, transparent 45%),
-        radial-gradient(ellipse at 80% 65%, #a693ed30, transparent 45%),
-        radial-gradient(ellipse at 50% 90%, #65bdec24, transparent 50%);
-    background-size: 180% 180%;
-    animation: match-aurora 24s ease-in-out infinite alternate;
+        radial-gradient(ellipse at 20% 30%, #55f4d480, transparent 45%),
+        radial-gradient(ellipse at 80% 65%, #ac8fff70, transparent 45%),
+        radial-gradient(ellipse at 50% 90%, #53bfff66, transparent 50%);
+    background-size: 200% 180%, 180% 200%, 220% 190%;
+    animation: match-aurora 10s ease-in-out infinite alternate;
 }
 body #quizPlayer alma-match-up .match-corkboard::after {
     background-image:
-        radial-gradient(circle, #ccfff2a6 0 1px, transparent 2px),
-        radial-gradient(circle, #b6d7ff70 0 1.5px, transparent 3px);
+        radial-gradient(circle, #d7fff4dd 0 1.8px, transparent 3px),
+        radial-gradient(circle, #c9ddffb3 0 2.5px, transparent 4px);
     background-size: 127px 149px, 211px 193px;
     background-position: 0 0, 60px 40px;
-    opacity: .35;
-    animation: match-sparkles 32s linear infinite;
+    opacity: .65;
+    animation: match-sparkles 12s linear infinite;
 }
 body #quizPlayer alma-match-up .match-corkboard > :not(.match-drag-copy) {
     position: relative; z-index: 1;
 }
 @keyframes match-aurora {
-    from {background-position: 0% 20%; opacity: .65}
-    to {background-position: 100% 80%; opacity: 1}
+    from {background-position: 0% 10%, 100% 80%, 30% 100%; opacity: .75}
+    to {background-position: 100% 90%, 0% 20%, 80% 0%; opacity: 1}
 }
 @keyframes match-sparkles {
     to {background-position: 127px -149px, -151px -153px}
