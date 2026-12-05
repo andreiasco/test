@@ -80,23 +80,8 @@ function renderMatchUp(stage, questions, complete) {
     stage.replaceChildren(game);
     const pairs = shuffle(questions.map(q => [q.text, q.target]));
     const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți și să atingi o etichetă și un indiciu, în orice ordine. Punctajul se stabilește la prima verificare.";
-    board.innerHTML = `<style>
-        alma-match-up {display:block}
-        alma-match-up .match-columns {background:#f4e3bf;color:#332719;border:2px solid #aa8555;border-radius:12px;padding:clamp(.65rem,2vw,1.3rem)}
-        alma-match-up .match-bank {display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;background:#fff8e9;padding:.7rem;border-radius:8px;margin-bottom:1rem}
-        alma-match-up .match-bank:empty {display:none}
-        alma-match-up .match-rows {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.65rem 1rem}
-        alma-match-up .match-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:stretch;gap:.45rem}
-        alma-match-up .match-tile {touch-action:none;font:inherit;min-height:44px;padding:.5rem;border-radius:.45rem;overflow-wrap:anywhere;white-space:normal;color:inherit}
-        alma-match-up .match-tile:disabled:not([aria-pressed=true]) {opacity:.68}
-        alma-match-up .match-tile[data-id] {color:#261a2a;background:var(--card-color);border:1px solid #715c4c;box-shadow:0 2px 2px #50331c36;cursor:grab;user-select:none}
-        alma-match-up .match-empty {border:2px dashed #846847;background:#fffaef}
-        alma-match-up .match-clue {border:0;background:transparent;text-align:left;cursor:pointer}
-        alma-match-up .match-tile[aria-pressed=true],alma-match-up .match-over {outline:3px solid #aa7000;outline-offset:2px}
-        alma-match-up .match-tile[data-result=correct] {background:#d7f4df;color:#114624;border-color:#36814b}
-        alma-match-up .match-tile[data-result=wrong] {background:#ffe5df;color:#74291e;border-color:#ad5145}
-        .match-drag-copy {position:fixed;pointer-events:none;z-index:99999;background:#40306a;color:white;border-radius:.6rem;padding:.6rem;max-width:45vw;box-shadow:0 3px 12px #0004}
-    </style><p class="match-instructions"></p><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
+    board.className = "match-corkboard";
+    board.innerHTML = `<link rel="stylesheet" href="css/match-up.css?v=cork-1"><p class="match-instructions"></p><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
     board.querySelector(".match-instructions").textContent = instructions;
 
     status.textContent = "";
@@ -117,7 +102,7 @@ function renderMatchUp(stage, questions, complete) {
         }
         b.setAttribute("aria-pressed", "false");
         if (id !== null) {
-            const colors = ["#fee487", "#a9dfca", "#b9dafa", "#efbada", "#d0c4f6"];
+            const colors = ["#a6f6b6", "#ff76ba", "#86b6ff", "#fff38a"];
             b.style.setProperty("--card-color", colors[id % colors.length]);
             b.textContent = labels[id];
         } else {
@@ -202,6 +187,7 @@ function renderMatchUp(stage, questions, complete) {
             drag.copy = document.createElement("span");
             drag.copy.className = "match-drag-copy";
             drag.copy.setAttribute("aria-hidden", "true");
+            drag.copy.style.setProperty("--card-color", drag.tile.style.getPropertyValue("--card-color") || "#fff38a");
             drag.copy.textContent = selected.side === "label" ? labels[selected.index] : pairs[selected.index][0];
             board.append(drag.copy);
         }
