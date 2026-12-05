@@ -80,3 +80,21 @@ test('cancelled drags clear selection and successful drops associate a pair', ()
         assert.equal(f.q('.match-drag-copy'),null);
     } finally {f.dom.window.close();}
 });
+test('checking answers permanently disables undo while still allowing corrections', () => {
+    const f=fixture();
+    try {
+        f.place(0,0);f.place(2,1);f.place(1,2);
+        assert.equal(f.q('.match-undo').disabled,false);
+        f.click('.match-check');
+        assert.equal(f.q('.match-undo').disabled,true);
+        // A direct handler call must also be rejected after grading.
+        f.q('.match-undo').onclick();
+        assert.equal(f.q('[data-row="1"] [data-id]').dataset.id,'2');
+        f.place(1,1);
+        assert.equal(f.q('.match-undo').disabled,true);
+        f.q('.match-undo').onclick();
+        assert.equal(f.q('[data-row="1"] [data-id]').dataset.id,'1');
+        f.click('.match-check');f.click('.match-check');
+        assert.deepEqual(f.scores,[1]);
+    } finally {f.dom.window.close();}
+});

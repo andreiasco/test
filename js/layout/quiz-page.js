@@ -81,7 +81,7 @@ function renderMatchUp(stage, questions, complete) {
     const pairs = shuffle(questions.map(q => [q.text, q.target]));
     const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți și să atingi o etichetă și un indiciu, în orice ordine. Apasă din nou sau Escape pentru a anula selecția. Punctajul se stabilește la prima verificare.";
     board.className = "match-corkboard";
-    board.innerHTML = `<link rel="stylesheet" href="css/match-up.css?v=teal-games-6"><p class="match-instructions"></p><div class="match-toolbar"><span class="match-progress" role="status"></span><button type="button" class="match-undo" disabled>Anulează ultima mutare</button><button type="button" class="match-cancel" disabled>Anulează selecția</button></div><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
+    board.innerHTML = `<link rel="stylesheet" href="css/match-up.css?v=aurora-7"><p class="match-instructions"></p><div class="match-toolbar"><span class="match-progress" role="status"></span><button type="button" class="match-undo" disabled>Anulează ultima mutare</button><button type="button" class="match-cancel" disabled>Anulează selecția</button></div><div class="match-columns"><div class="match-bank" aria-label="Etichete"></div><div class="match-rows" aria-label="Indicii"></div></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
     board.querySelector(".match-instructions").textContent = instructions;
 
     status.textContent = "";
@@ -101,7 +101,7 @@ function renderMatchUp(stage, questions, complete) {
         const filled = slots.filter(id => id !== null).length;
         progress.textContent = filled + " din " + slots.length + " perechi asociate";
         check.disabled = finished || selected !== null || filled !== slots.length;
-        undo.disabled = finished || history.length === 0;
+        undo.disabled = finished || firstScore !== null || history.length === 0;
         cancel.disabled = finished || selected === null;
     }
     function clearSelection(message = "Selecție anulată. Alege o etichetă sau un indiciu.") {
@@ -115,7 +115,7 @@ function renderMatchUp(stage, questions, complete) {
     }
     cancel.onclick = () => clearSelection();
     undo.onclick = () => {
-        if (finished || !history.length) return;
+        if (finished || firstScore !== null || !history.length) return;
         slots.splice(0, slots.length, ...history.pop());
         results.fill(null);
         selected = null;
@@ -173,7 +173,7 @@ function renderMatchUp(stage, questions, complete) {
         updateControls();
     }
     function place(id, slot) {
-        history.push([...slots]);
+        if (firstScore === null) history.push([...slots]);
         const previous = slots.indexOf(id);
         results[slot] = null;
         if (previous !== -1) results[previous] = null;
@@ -268,7 +268,10 @@ function renderMatchUp(stage, questions, complete) {
             b.textContent = (ok ? "✓ " : "✗ ") + pairs[i][0];
             b.setAttribute("aria-label", pairs[i][0] + " — " + labels[slots[i]] + ". " + mark);
         });
-        if (firstScore === null) firstScore = score;
+        if (firstScore === null) {
+            firstScore = score;
+            history.length = 0;
+        }
         finished = score === slots.length;
         updateControls();
         status.textContent = finished ? "Felicitări! Ai asociat corect toate cele " + score + " perechi."

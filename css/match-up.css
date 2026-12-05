@@ -7,6 +7,8 @@ body #quizPlayer alma-match-up {
 }
 body #quizPlayer alma-match-up .match-corkboard {
     container-type: inline-size;
+    position: relative;
+    isolation: isolate;
     background:
         radial-gradient(ellipse at 12% 0%, #70e4d32b, transparent 55%),
         radial-gradient(ellipse at 100% 100%, #6999ef26, transparent 55%),
@@ -112,4 +114,42 @@ body #quizPlayer alma-match-up > [role=status] {line-height: 1.5; font-weight: 7
 body #quizPlayer alma-match-up .match-tile {transition: background-color .15s, box-shadow .15s}
 @media (prefers-reduced-motion: reduce) {
     body #quizPlayer alma-match-up .match-tile {transition: none}
+}
+
+/* Lumini difuze și particule: mișcare lentă, fără a intercepta gesturile. */
+body #quizPlayer alma-match-up .match-corkboard::before,
+body #quizPlayer alma-match-up .match-corkboard::after {
+    content: ""; position: absolute; inset: 0; z-index: 0;
+    border-radius: inherit; pointer-events: none;
+}
+body #quizPlayer alma-match-up .match-corkboard::before {
+    background:
+        radial-gradient(ellipse at 20% 30%, #77edd638, transparent 45%),
+        radial-gradient(ellipse at 80% 65%, #a693ed30, transparent 45%),
+        radial-gradient(ellipse at 50% 90%, #65bdec24, transparent 50%);
+    background-size: 180% 180%;
+    animation: match-aurora 24s ease-in-out infinite alternate;
+}
+body #quizPlayer alma-match-up .match-corkboard::after {
+    background-image:
+        radial-gradient(circle, #ccfff2a6 0 1px, transparent 2px),
+        radial-gradient(circle, #b6d7ff70 0 1.5px, transparent 3px);
+    background-size: 127px 149px, 211px 193px;
+    background-position: 0 0, 60px 40px;
+    opacity: .35;
+    animation: match-sparkles 32s linear infinite;
+}
+body #quizPlayer alma-match-up .match-corkboard > :not(.match-drag-copy) {
+    position: relative; z-index: 1;
+}
+@keyframes match-aurora {
+    from {background-position: 0% 20%; opacity: .65}
+    to {background-position: 100% 80%; opacity: 1}
+}
+@keyframes match-sparkles {
+    to {background-position: 127px -149px, -151px -153px}
+}
+@media (prefers-reduced-motion: reduce) {
+    body #quizPlayer alma-match-up .match-corkboard::before,
+    body #quizPlayer alma-match-up .match-corkboard::after {animation: none}
 }
