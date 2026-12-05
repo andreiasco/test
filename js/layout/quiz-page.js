@@ -122,54 +122,135 @@ class AlmaMatchUp extends HTMLElement {
             const { data } = await supabaseClient.auth.getSession();
             if (!data?.session) { afiseazaLogin(); return; }
             const pairs = shuffle(sets.get(select.value)).slice(0, 5);
-            let selected = null, matched = 0, mistakes = 0;
-            board.replaceChildren();
-            board.style.cssText = "display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem";
-            status.textContent = "Alege un indiciu din stânga, apoi răspunsul din dreapta.";
+            const instructions = "Trage fiecare etichetă în caseta de lângă indiciul potrivit. Poți și să selectezi eticheta, apoi caseta.";
+            board.innerHTML = `<style>
+                alma-match-up .match-bank, alma-match-up .match-rows {display:grid;gap:.65rem;margin:.75rem 0}
+                alma-match-up .match-bank {display:flex;flex-wrap:wrap}
+                alma-match-up .match-row {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:.75rem;padding:.65rem;border-bottom:1px solid #9293a6}
+                alma-match-up .match-tile {font:inherit;min-height:44px;padding:.55rem .85rem;border-radius:.65rem;overflow-wrap:anywhere;white-space:normal}
+                alma-match-up .match-tile[data-id] {color:#261b50;background:#eae5ff;border:2px solid #7765ae;cursor:grab;touch-action:none;user-select:none}
+                alma-match-up .match-tile:not([data-id]) {color:inherit;background:transparent;border:2px dashed #88849e}
+                alma-match-up .match-tile[aria-pressed=true],alma-match-up .match-over {outline:3px solid #aa7000;outline-offset:2px}
+                alma-match-up .match-tile[data-result=correct] {background:#d7f4df;color:#114624;border-color:#36814b}
+                alma-match-up .match-tile[data-result=wrong] {background:#ffe5df;color:#74291e;border-color:#ad5145}
+                .match-drag-copy {position:fixed;pointer-events:none;z-index:99999;background:#40306a;color:white;border-radius:.6rem;padding:.6rem;max-width:45vw;box-shadow:0 3px 12px #0004}
+            </style><p class="match-instructions"></p><div class="match-bank" aria-label="Etichete disponibile"></div><div class="match-rows"></div><button type="button" class="quiz-start-btn match-check">Verifică răspunsurile</button>`;
+            board.querySelector(".match-instructions").textContent = instructions;
             start.textContent = "Joacă din nou";
-            for (const side of [0, 1]) {
-                const column = document.createElement("div");
-                column.style.cssText = "display:flex;flex-direction:column;gap:.5rem";
-                board.append(column);
-                for (const pair of shuffle(pairs)) {
-                    const button = document.createElement("button");
-                    button.type = "button";
-                    button.className = "ordering-chip";
-                    button.style.cssText = "min-height:44px;white-space:normal;overflow-wrap:anywhere";
-                    button.textContent = pair[side];
-                    column.append(button);
-                    if (side === 0) button.setAttribute("aria-pressed", "false");
-                    button.addEventListener("click", () => {
-                        if (side === 0) {
-                            if (selected) {
-                                selected.button.setAttribute("aria-pressed", "false");
-                                selected.button.style.outline = "";
-                            }
-                            selected = { pair, button };
-                            button.setAttribute("aria-pressed", "true");
-                            button.style.outline = "3px solid currentColor";
-                            status.textContent = "Alege răspunsul pentru „" + pair[0] + "”.";
-                        } else if (!selected) {
-                            status.textContent = "Alege mai întâi un indiciu din stânga.";
-                        } else if (selected.pair !== pair) {
-                            mistakes++;
-                            status.textContent = "Perechea nu se potrivește. Încearcă alt răspuns.";
-                        } else {
-                            selected.button.style.outline = "";
-                            selected.button.setAttribute("aria-pressed", "false");
-                            for (const item of [selected.button, button]) {
-                                item.disabled = true;
-                                item.textContent = "✓ " + item.textContent;
-                            }
-                            selected = null;
-                            matched++;
-                            status.textContent = matched === pairs.length
-                                ? `Ai găsit toate cele ${matched} perechi! Încercări greșite: ${mistakes}.`
-                                : `Corect! Perechi găsite: ${matched} din ${pairs.length}.`;
-                        }
-                    });
+            status.textContent = "";
+            const bank = board.querySelector(".match-bank");
+            const rows = board.querySelector(".match-rows");
+            const check = board.querySelector(".match-check");
+            const labels = pairs.map(pair => pair[1]);
+            const order = shuffle(labels.map((_, i) => i));
+            const slots = pairs.map(() => null);
+            let selected = null, finished = false;
+            const buttonFor = (id, slot) => {
+                const b = document.createElement("button");
+                b.type = "button";
+                b.className = "match-tile";
+                if (slot !== null) b.dataset.slot = slot;
+                if (id !== null) {
+                    b.dataset.id = id;
+                    b.setAttribute("aria-pressed", String(selected === id));
                 }
+                b.textContent = id === null ? "Așază aici" : labels[id];
+                if (slot !== null) b.setAttribute("aria-label", pairs[slot][0] + " — " + b.textContent);
+                return b;
+            };
+            function draw() {
+                bank.replaceChildren(...order.filter(id => !slots.includes(id)).map(id => buttonFor(id, null)));
+                rows.replaceChildren();
+                pairs.forEach(([clue], i) => {
+                    const row = document.createElement("div");
+                    row.className = "match-row";
+                    row.dataset.row = i;
+                    const text = document.createElement("span");
+                    text.textContent = clue;
+                    row.append(text, buttonFor(slots[i], i));
+                    rows.append(row);
+                });
+                check.disabled = slots.includes(null);
             }
+            function place(id, slot) {
+                const previous = slots.indexOf(id);
+                if (previous !== -1) slots[previous] = slots[slot];
+                slots[slot] = id;
+                selected = null;
+                draw();
+                rows.querySelector('[data-slot="' + slot + '"]').focus({preventScroll:true});
+                status.textContent = labels[id] + " — " + pairs[slot][0];
+            }
+            draw();
+            let drag = null, suppressClick = false;
+            const tileAt = e => e.target.closest(".match-tile");
+            board.onclick = e => {
+                if (finished || suppressClick) return;
+                const tile = tileAt(e);
+                if (!tile) return;
+                if (selected !== null && tile.hasAttribute("data-slot")) {
+                    place(selected, Number(tile.dataset.slot));
+                } else if (tile.hasAttribute("data-id")) {
+                    const id = Number(tile.dataset.id);
+                    selected = selected === id ? null : id;
+                    board.querySelectorAll("[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.id) === selected)));
+                    status.textContent = selected === null ? "" : "Alege caseta pentru „" + labels[id] + "”.";
+                }
+            };
+            board.onpointerdown = e => {
+                const tile = tileAt(e);
+                if (finished || drag || e.button !== 0 || !tile?.hasAttribute("data-id")) return;
+                drag = {id:Number(tile.dataset.id), pointer:e.pointerId, x:e.clientX, y:e.clientY, tile};
+                tile.setPointerCapture(e.pointerId);
+            };
+            const rowAt = e => {
+                const row = document.elementFromPoint(e.clientX, e.clientY)?.closest("[data-row]");
+                return row && rows.contains(row) ? row : null;
+            };
+            board.onpointermove = e => {
+                if (!drag || drag.pointer !== e.pointerId) return;
+                if (!drag.copy) {
+                    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+                    drag.copy = document.createElement("span");
+                    drag.copy.className = "match-drag-copy";
+                    drag.copy.setAttribute("aria-hidden", "true");
+                    drag.copy.textContent = labels[drag.id];
+                    board.append(drag.copy);
+                }
+                drag.copy.style.left = (e.clientX + 8) + "px";
+                drag.copy.style.top = (e.clientY + 8) + "px";
+                drag.over?.classList.remove("match-over");
+                drag.over = rowAt(e);
+                drag.over?.classList.add("match-over");
+            };
+            board.onpointerup = board.onpointercancel = e => {
+                if (!drag || drag.pointer !== e.pointerId) return;
+                const current = drag;
+                drag = null;
+                if (!current.copy) return;
+                current.copy.remove();
+                current.over?.classList.remove("match-over");
+                suppressClick = true;
+                setTimeout(() => { suppressClick = false; }, 0);
+                const row = e.type === "pointerup" && rowAt(e);
+                if (row) place(current.id, Number(row.dataset.row));
+            };
+            check.onclick = () => {
+                if (finished || slots.includes(null)) return;
+                let score = 0;
+                rows.querySelectorAll("[data-slot]").forEach((b, i) => {
+                    const ok = slots[i] === i;
+                    score += Number(ok);
+                    b.dataset.result = ok ? "correct" : "wrong";
+                    const mark = ok ? "Corect" : "Greșit";
+                    b.textContent = (ok ? "✓ " : "✗ ") + labels[slots[i]];
+                    b.setAttribute("aria-label", pairs[i][0] + " — " + labels[slots[i]] + ". " + mark);
+                });
+                finished = score === slots.length;
+                check.disabled = true;
+                status.textContent = finished ? "Felicitări! Ai asociat corect toate cele " + score + " perechi."
+                    : "Perechi corecte: " + score + " din " + slots.length + ". Mută etichetele marcate cu ✗ și verifică din nou.";
+            };
         });
     }
 }
