@@ -109,6 +109,9 @@ async function deschidePDF(pdfUrl) {
 
 let pdfPreviewRenderId = 0;
 let pdfPreviewDownloadUrl = "";
+let pdfPreviewDownloadName = "material.pdf";
+let pdfPreviewDownloadBlob = null;
+let pdfPreviewDocument = null;
 
 async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false) {
     const modal = document.getElementById("pdfPreviewModal");
@@ -120,7 +123,13 @@ async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false) {
     }
 
     const renderId = ++pdfPreviewRenderId;
+    if (pdfPreviewDocument) {
+        pdfPreviewDocument.destroy?.();
+        pdfPreviewDocument = null;
+    }
     pdfPreviewDownloadUrl = esteAutentificat ? signedUrl : "";
+    pdfPreviewDownloadName = "material.pdf";
+    pdfPreviewDownloadBlob = null;
     downloadButton.classList.toggle("ascuns", !esteAutentificat);
     titlu.textContent = esteAutentificat ? "Vizualizare material" : "Previzualizare material";
     pages.innerHTML = "<p class=\"pdf-preview-loading\">Se încarcă previzualizarea...</p>";
@@ -137,7 +146,16 @@ async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false) {
         }
 
         const documentData = await response.arrayBuffer();
-        const pdf = await window.pdfjsLib.getDocument({ data: documentData }).promise;
+        if (renderId !== pdfPreviewRenderId) return;
+        if (esteAutentificat) {
+            pdfPreviewDownloadBlob = new Blob([documentData], { type: "application/pdf" });
+        }
+        const pdf = await window.pdfjsLib.getDocument({ data: documentData.slice(0) }).promise;
+        if (renderId !== pdfPreviewRenderId) {
+            pdf.destroy?.();
+            return;
+        }
+        pdfPreviewDocument = pdf;
         pages.innerHTML = "";
 
         const numarPaginiAfisate = esteAutentificat ? pdf.numPages : Math.min(pdf.numPages, 1);
@@ -147,6 +165,9 @@ async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false) {
             }
 
             const page = await pdf.getPage(pageNumber);
+            if (renderId !== pdfPreviewRenderId) {
+                return;
+            }
             const initialViewport = page.getViewport({ scale: 1 });
             const availableWidth = Math.max(pages.clientWidth - 32, 1);
             const scale = Math.min(1.5, availableWidth / initialViewport.width);
@@ -168,6 +189,8 @@ async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false) {
             await page.render({ canvasContext: context, viewport }).promise;
         }
 
+        if (renderId !== pdfPreviewRenderId) return;
+
         if (!esteAutentificat) {
             const notice = document.createElement("div");
             notice.className = "pdf-preview-notice";
@@ -179,6 +202,7 @@ async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false) {
             pages.appendChild(notice);
         }
     } catch (error) {
+        if (renderId !== pdfPreviewRenderId) return;
         console.error("Eroare previzualizare PDF:", error);
         pages.innerHTML = "<p class=\"pdf-preview-error\">Nu am putut încărca previzualizarea acestui material.</p>";
     }
@@ -193,30 +217,52 @@ function inchidePrevizualizarePDF() {
 
     pdfPreviewRenderId += 1;
     pdfPreviewDownloadUrl = "";
+    pdfPreviewDownloadName = "material.pdf";
+    pdfPreviewDownloadBlob = null;
+    if (pdfPreviewDocument) {
+        pdfPreviewDocument.destroy?.();
+        pdfPreviewDocument = null;
+    }
     pages.replaceChildren();
     modal.classList.add("ascuns");
-    document.body.style.overflow = "";
+    const autorModal = document.getElementById("autorPopupModal");
+    if (!autorModal || autorModal.classList.contains("ascuns")) {
+        document.body.style.overflow = "";
+    }
 }
 
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        const modal = document.getElementById("pdfPreviewModal");
+        if (modal && !modal.classList.contains("ascuns")) {
+            inchidePrevizualizarePDF();
+        }
+    }
+});
+
 async function descarcaPDFPrevizualizat() {
-    if (!pdfPreviewDownloadUrl) {
+    if (!pdfPreviewDownloadUrl && !pdfPreviewDownloadBlob) {
         return;
     }
 
     try {
-        const response = await fetch(pdfPreviewDownloadUrl);
-        if (!response.ok) {
-            throw new Error("PDF-ul nu a putut fi descărcat.");
+        let blob = pdfPreviewDownloadBlob;
+        if (!blob) {
+            const response = await fetch(pdfPreviewDownloadUrl);
+            if (!response.ok) {
+                throw new Error("PDF-ul nu a putut fi descărcat.");
+            }
+            blob = await response.blob();
         }
 
-        const blobUrl = URL.createObjectURL(await response.blob());
+        const blobUrl = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = blobUrl;
-        link.download = "material.pdf";
+        link.download = pdfPreviewDownloadName || "material.pdf";
         document.body.appendChild(link);
         link.click();
         link.remove();
-        URL.revokeObjectURL(blobUrl);
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
     } catch (error) {
         console.error("Eroare descărcare PDF:", error);
         alert("Nu am putut descărca materialul.");
@@ -268,6 +314,17 @@ async function descarcaRezumatWord(wordUrl) {
     }
 
     try {
+        const { data: sesiuneData, error: sesiuneError } =
+            await supabaseClient.auth.getSession();
+
+        if (sesiuneError) {
+            throw sesiuneError;
+        }
+
+        if (!sesiuneData.session) {
+            afiseazaLogin();
+            return;
+        }
 
         const urlSemnat =
             await obtineURLSemnat(wordUrl, { download: true });

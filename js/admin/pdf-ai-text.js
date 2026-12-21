@@ -379,6 +379,8 @@ async function indexeazaPDFuriOpera(
         );
 
     try {
+        const user = await utilizatorAutentificat();
+        if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
 
         if (status) {
             status.textContent =
@@ -400,6 +402,8 @@ async function indexeazaPDFuriOpera(
             .from("opere")
             .select(`
                 id,
+                autor_id,
+                titlu,
                 pdf,
                 pdf_analiza_literara,
                 pdf_valori_morale,
@@ -587,83 +591,68 @@ async function indexeazaPDFuriOpera(
             if (rezultat.error) {
                 throw rezultat.error;
             }
-        }
 
-
-        // ==================================================
-        // 4. MESAJ ADMIN
-        // ==================================================
-
-        if (status) {
-
-            if (
-                Object.keys(update).length
-            ) {
-
-                const parti = [];
-
-
-                if (pdfIndexate) {
-                    parti.push(
-                        `${pdfIndexate} PDF`
-                    );
+            const categoriiSync = [
+                ["pdf", "continut_rezumat", "Rezumat"],
+                ["pdf_analiza_literara", "continut_analiza_literara", "Analiză literară"],
+                ["pdf_valori_morale", "continut_valori_morale", "Valori morale"],
+                ["pdf_caracterizare", "continut_caracterizare", "Caracterizare"]
+            ];
+            for (const [coloanaPDF, coloanaText, categorie] of categoriiSync) {
+                if (!update[coloanaText]) continue;
+                try {
+                    await salveazaDocumentAI({
+                        sourceKey: `opera:${operaId}:${coloanaPDF}`,
+                        sourceType: "opera",
+                        sourceId: operaId,
+                        title: `${opera.titlu || "Operă"} — ${categorie}`,
+                        category: categorie,
+                        storageRef: opera[coloanaPDF] || opera.rezumat_word || null,
+                        text: update[coloanaText],
+                        metadata: { opera_titlu: opera.titlu || null, autor_id: opera.autor_id }
+                    });
+                } catch (syncError) {
+                    console.warn(`Indexul general documente_ai nu a putut fi sincronizat pentru ${coloanaPDF}:`, syncError);
                 }
-
-
-                if (docxIndexate) {
-                    parti.push(
-                        `${docxIndexate} DOCX`
-                    );
-                }
-
-
-                status.textContent =
-                    `AI: indexare reușită (${parti.join(" + ")}).`;
-
-
-                if (faraText) {
-
-                    status.textContent +=
-                        ` ${faraText} PDF-uri nu au avut text selectabil.`;
-                }
-
-
-                status.style.color =
-                    "var(--admin-success, #2e7d32)";
-
-
-            } else {
-
-                status.textContent =
-                    "Nu am găsit text indexabil. " +
-                    "Dacă PDF-ul este format din imagini, " +
-                    "adaugă un fișier .docx pentru rezumat.";
-
-
-                if (erori.length) {
-
-                    status.textContent +=
-                        " Detalii: " +
-                        erori.join("; ");
-                }
-
-
-                status.style.color =
-                    "var(--admin-error, #c62828)";
             }
         }
 
 
         // ==================================================
-        // 5. REÎNCĂRCARE LISTĂ ADMIN
+        // 4. MESAJ ADMIN + REÎNCĂRCARE LISTĂ ADMIN
         // ==================================================
 
-        if (
-            typeof incarcaOpereAdmin ===
-            "function"
-        ) {
+        let mesajFinal = "";
+        let culoareFinala = "var(--admin-success, #2e7d32)";
 
+        if (Object.keys(update).length) {
+            const parti = [];
+            if (pdfIndexate) parti.push(`${pdfIndexate} PDF`);
+            if (docxIndexate) parti.push(`${docxIndexate} DOCX`);
+            mesajFinal = `AI: indexare reușită (${parti.join(" + ")}).`;
+            if (faraText) {
+                mesajFinal += ` ${faraText} PDF-uri nu au avut text selectabil.`;
+            }
+        } else {
+            mesajFinal =
+                "Nu am găsit text indexabil. " +
+                "Dacă PDF-ul este format din imagini, " +
+                "adaugă un fișier .docx pentru rezumat.";
+            if (erori.length) {
+                mesajFinal += " Detalii: " + erori.join("; ");
+            }
+            culoareFinala = "var(--admin-error, #c62828)";
+        }
+
+        if (typeof incarcaOpereAdmin === "function") {
             await incarcaOpereAdmin();
+        }
+
+        const statusActual = document.getElementById(`inlocuireStatus-${operaId}`);
+        if (statusActual) {
+            statusActual.closest("details")?.setAttribute("open", "");
+            statusActual.textContent = mesajFinal;
+            statusActual.style.color = culoareFinala;
         }
 
 
@@ -697,6 +686,8 @@ async function indexeazaMaterialLimba(
 ) {
 
     try {
+        const user = await utilizatorAutentificat();
+        if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
 
         const {
             data: material,
@@ -704,7 +695,7 @@ async function indexeazaMaterialLimba(
         } = await supabaseClient
             .from("limba_materiale")
             .select(
-                "id, pdf"
+                "id, capitol_id, titlu, descriere, pdf"
             )
             .eq(
                 "id",
@@ -759,6 +750,21 @@ async function indexeazaMaterialLimba(
 
         if (rezultat.error) {
             throw rezultat.error;
+        }
+
+        try {
+            await salveazaDocumentAI({
+                sourceKey: `limba_material:${materialId}:pdf`,
+                sourceType: "limba_material",
+                sourceId: materialId,
+                title: material.titlu || "Material Limba română",
+                category: "Limba română",
+                storageRef: material.pdf,
+                text,
+                metadata: { capitol_id: material.capitol_id, descriere: material.descriere || null }
+            });
+        } catch (syncError) {
+            console.warn("Indexul general documente_ai nu a putut fi sincronizat pentru materialul de limbă:", syncError);
         }
 
 
@@ -914,7 +920,10 @@ async function extrageTextDinReferintaAI(valoare) {
     return "";
 }
 
+let indexareToateDocumenteleInCurs = false;
+
 async function indexeazaToateDocumenteleAI() {
+    if (indexareToateDocumenteleInCurs) return;
     const status = document.getElementById("aiDocumenteStatus");
     const scrieStatus = (mesaj, eroare = false) => {
         if (status) {
@@ -923,7 +932,10 @@ async function indexeazaToateDocumenteleAI() {
         }
     };
 
+    indexareToateDocumenteleInCurs = true;
     try {
+        const user = await utilizatorAutentificat();
+        if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
         scrieStatus("Se indexează documentele existente...");
         let indexate = 0;
         let sarite = 0;
@@ -948,11 +960,17 @@ async function indexeazaToateDocumenteleAI() {
                 const ref = opera[coloana];
                 if (!ref) continue;
                 let text = coloanaText ? String(opera[coloanaText] || "") : "";
+                let extrasNou = false;
                 if (!text) {
-                    try { text = await extrageTextDinReferintaAI(ref); }
-                    catch (e) { console.warn(`Nu am putut citi ${coloana} pentru opera ${opera.id}:`, e); }
+                    try {
+                        text = await extrageTextDinReferintaAI(ref);
+                        extrasNou = Boolean(text);
+                    } catch (e) { console.warn(`Nu am putut citi ${coloana} pentru opera ${opera.id}:`, e); }
                 }
                 if (!text) { sarite += 1; continue; }
+                if (extrasNou && coloanaText) {
+                    await supabaseClient.from("opere").update({ [coloanaText]: text }).eq("id", opera.id);
+                }
                 const rezultat = await salveazaDocumentAI({
                     sourceKey: `opera:${opera.id}:${coloana}`,
                     sourceType: "opera",
@@ -976,11 +994,17 @@ async function indexeazaToateDocumenteleAI() {
         for (const material of materiale || []) {
             if (!material.pdf) continue;
             let text = String(material.continut_ai || "");
+            let extrasNou = false;
             if (!text) {
-                try { text = await extrageTextDinReferintaAI(material.pdf); }
-                catch (e) { console.warn(`Nu am putut citi materialul ${material.id}:`, e); }
+                try {
+                    text = await extrageTextDinReferintaAI(material.pdf);
+                    extrasNou = Boolean(text);
+                } catch (e) { console.warn(`Nu am putut citi materialul ${material.id}:`, e); }
             }
             if (!text) { sarite += 1; continue; }
+            if (extrasNou) {
+                await supabaseClient.from("limba_materiale").update({ continut_ai: text }).eq("id", material.id);
+            }
             const rezultat = await salveazaDocumentAI({
                 sourceKey: `limba_material:${material.id}:pdf`,
                 sourceType: "limba_material",
@@ -1000,6 +1024,8 @@ async function indexeazaToateDocumenteleAI() {
         console.error("Indexare generală AI:", error);
         scrieStatus("Indexarea documentelor a eșuat: " + (error?.message || error), true);
         return { error };
+    } finally {
+        indexareToateDocumenteleInCurs = false;
     }
 }
 

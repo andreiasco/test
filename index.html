@@ -22,6 +22,10 @@
 
     <div id="site"></div>
 
+    <script>
+        window.__INITIAL_AUTH_HASH__ = window.location.hash || "";
+        window.__INITIAL_AUTH_SEARCH__ = window.location.search || "";
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
@@ -127,7 +131,7 @@
     <script src="js/admin/panel-navigation.js"></script>
 
     <script src="js/core/theme-quiz.js"></script>
-    <script src="js/core/auth.js?v=confirm-redirect-2"></script>
+    <script src="js/core/auth.js?v=confirm-redirect-3"></script>
     <script src="js/init.js"></script>
 
 </body>

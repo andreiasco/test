@@ -43,7 +43,7 @@ async function incarcaRevistaAdmin() {
                         <small>${escapeHTML(profesor?.email || "Profesor necunoscut")} • ${new Date(material.creat_la).toLocaleString("ro-RO")}</small>
                         ${material.descriere ? `<p>${escapeHTML(material.descriere)}</p>` : ""}
                         ${material.stare === "refuzat" && material.motiv_respingere ? `<p style="color:var(--admin-error, #c62828)">Motiv respingere: ${escapeHTML(material.motiv_respingere)}</p>` : ""}
-                        <span>${etichetaStare[material.stare] || material.stare}</span>
+                        <span>${etichetaStare[material.stare] || escapeHTML(material.stare)}</span>
                         ${material.stare === "in_asteptare" ? `
                             <div id="revistaRefuzForm-${material.id}" class="ascuns" style="margin-top:8px;">
                                 <label for="revistaMotiv-${material.id}">Motiv respingere (opțional)</label>
@@ -101,7 +101,7 @@ async function descarcaMaterialRevista(id) {
 
         const esteDOCX = /\.docx$/i.test(material.nume_fisier || material.storage_path || "");
         if (esteDOCX) {
-            await deschidePrevizualizareDOCX(data.signedUrl);
+            await deschidePrevizualizareDOCX(data.signedUrl, material.nume_fisier || "material.docx");
         } else {
             await deschidePrevizualizarePDF(data.signedUrl, true);
         }
@@ -112,14 +112,25 @@ async function descarcaMaterialRevista(id) {
 
 // Randeaza un DOCX ca text simplu (fara HTML din document) in acelasi
 // modal folosit pentru PDF-uri, pdf.js neputand citi acest format.
-async function deschidePrevizualizareDOCX(signedUrl) {
+async function deschidePrevizualizareDOCX(signedUrl, fileName = "material.docx") {
     const modal = document.getElementById("pdfPreviewModal");
     const pages = document.getElementById("pdfPreviewPages");
     const titlu = document.getElementById("pdfPreviewTitlu");
     const downloadButton = document.getElementById("pdfPreviewDownload");
     if (!modal || !pages || !titlu || !downloadButton) return;
 
+    const renderId = ++pdfPreviewRenderId;
+    if (typeof pdfPreviewDocument !== "undefined" && pdfPreviewDocument) {
+        pdfPreviewDocument.destroy?.();
+        pdfPreviewDocument = null;
+    }
+    if (typeof pdfPreviewDownloadBlob !== "undefined") {
+        pdfPreviewDownloadBlob = null;
+    }
     pdfPreviewDownloadUrl = signedUrl;
+    if (typeof pdfPreviewDownloadName !== "undefined") {
+        pdfPreviewDownloadName = fileName || "material.docx";
+    }
     downloadButton.classList.remove("ascuns");
     titlu.textContent = "Vizualizare material (DOCX)";
     pages.innerHTML = "<p class=\"pdf-preview-loading\">Se încarcă previzualizarea...</p>";
@@ -133,9 +144,11 @@ async function deschidePrevizualizareDOCX(signedUrl) {
 
         const response = await fetch(signedUrl);
         if (!response.ok) throw new Error("Documentul nu a putut fi încărcat.");
+        if (renderId !== pdfPreviewRenderId) return;
 
         const arrayBuffer = await response.arrayBuffer();
         const text = await extrageTextDinBufferDOCX(arrayBuffer);
+        if (renderId !== pdfPreviewRenderId) return;
 
         const wrapper = document.createElement("div");
         wrapper.className = "pdf-preview-page-wrapper docx-preview-text";
@@ -146,6 +159,7 @@ async function deschidePrevizualizareDOCX(signedUrl) {
         pages.innerHTML = "";
         pages.appendChild(wrapper);
     } catch (error) {
+        if (renderId !== pdfPreviewRenderId) return;
         console.error("Eroare previzualizare DOCX:", error);
         pages.innerHTML = "<p class=\"pdf-preview-error\">Nu am putut încărca previzualizarea acestui document.</p>";
     }
@@ -194,10 +208,16 @@ async function stergeMaterialRevista(id) {
     if (!confirm("Sigur vrei să ștergi acest material?")) return;
 
     try {
-        await supabaseClient.storage.from("RevistaSubmisii").remove([material.storage_path]);
+        const user = await utilizatorAutentificat();
+        if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
 
         const { error } = await supabaseClient.from("reviste_materiale").delete().eq("id", id);
         if (error) throw error;
+
+        const { error: storageError } = await supabaseClient.storage.from("RevistaSubmisii").remove([material.storage_path]);
+        if (storageError) {
+            console.warn("Materialul a fost șters din DB, dar fișierul nu a putut fi eliminat din stocare:", storageError);
+        }
 
         if (typeof inregistreazaActiuneAdmin === "function") {
             await inregistreazaActiuneAdmin("Material revistă șters", "reviste_materiale", material.titlu || id);
@@ -264,11 +284,20 @@ async function deschideNumarRevistaAdmin(id) {
         await deschidePrevizualizarePDF(data.signedUrl, true);
     } catch (error) {
         console.error("Deschidere număr revistă:", error);
-        scrieStatusRevistaMateriale("Nu am putut deschide numărul: " + error.message, true);
+        const status = document.getElementById("revistaNumarStatus");
+        if (status) {
+            status.textContent = "Nu am putut deschide numărul: " + error.message;
+            status.style.color = "var(--admin-error, #c62828)";
+        } else {
+            scrieStatusRevistaMateriale("Nu am putut deschide numărul: " + error.message, true);
+        }
     }
 }
 
+let adaugaNumarRevistaInCurs = false;
+
 async function adaugaNumarRevista() {
+    if (adaugaNumarRevistaInCurs) return;
     const titlu = document.getElementById("revistaNumarTitlu").value.trim();
     const descriere = document.getElementById("revistaNumarDescriere").value.trim();
     const fisier = document.getElementById("revistaNumarFisier").files[0];
@@ -280,6 +309,9 @@ async function adaugaNumarRevista() {
         return;
     }
 
+    adaugaNumarRevistaInCurs = true;
+    let cale = null;
+    let dbSalvat = false;
     try {
         const user = await utilizatorAutentificat();
         if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
@@ -288,7 +320,7 @@ async function adaugaNumarRevista() {
         status.style.color = "var(--ink-soft)";
 
         const nume = fisier.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9._-]/g, "_");
-        const cale = `${Date.now()}_${nume}`;
+        cale = `${Date.now()}_${nume}`;
 
         const { error: uploadError } = await supabaseClient.storage
             .from("RevistaNumere")
@@ -299,6 +331,7 @@ async function adaugaNumarRevista() {
             titlu, descriere: descriere || null, storage_path: cale, nume_fisier: fisier.name, creat_de: user.id
         });
         if (error) throw error;
+        dbSalvat = true;
 
         if (typeof inregistreazaActiuneAdmin === "function") {
             await inregistreazaActiuneAdmin("Număr de revistă publicat", "reviste_numere", titlu);
@@ -311,8 +344,13 @@ async function adaugaNumarRevista() {
 
         await incarcaNumereRevistaAdmin();
     } catch (error) {
+        if (cale && !dbSalvat) {
+            await supabaseClient.storage.from("RevistaNumere").remove([cale]);
+        }
         status.textContent = "Nu am putut publica numărul: " + error.message;
         status.style.color = "var(--admin-error, #c62828)";
+    } finally {
+        adaugaNumarRevistaInCurs = false;
     }
 }
 
@@ -322,10 +360,16 @@ async function stergeNumarRevista(id) {
     if (!confirm("Sigur vrei să ștergi acest număr de revistă?")) return;
 
     try {
-        await supabaseClient.storage.from("RevistaNumere").remove([numar.storage_path]);
+        const user = await utilizatorAutentificat();
+        if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
 
         const { error } = await supabaseClient.from("reviste_numere").delete().eq("id", id);
         if (error) throw error;
+
+        const { error: storageError } = await supabaseClient.storage.from("RevistaNumere").remove([numar.storage_path]);
+        if (storageError) {
+            console.warn("Numărul a fost șters din DB, dar PDF-ul nu a putut fi eliminat din stocare:", storageError);
+        }
 
         if (typeof inregistreazaActiuneAdmin === "function") {
             await inregistreazaActiuneAdmin("Număr de revistă șters", "reviste_numere", numar.titlu || id);

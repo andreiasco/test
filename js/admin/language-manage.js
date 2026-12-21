@@ -78,6 +78,8 @@ async function adaugaCapitolLimba() {
     }
 
     try {
+        const user = await utilizatorAutentificat();
+        if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
         const { data: clasa, error: clasaError } = await supabaseClient
             .from("limba_clase").select("id").eq("numar", Number(clasaNumar)).single();
         if (clasaError) throw clasaError;
@@ -96,7 +98,10 @@ async function adaugaCapitolLimba() {
     }
 }
 
+let adaugaMaterialLimbaInCurs = false;
+
 async function adaugaMaterialLimba() {
+    if (adaugaMaterialLimbaInCurs) return;
     const capitolId = document.getElementById("limbaMaterialCapitol").value;
     const titlu = document.getElementById("limbaMaterialTitlu").value.trim();
     const descriere = document.getElementById("limbaMaterialDescriere").value.trim();
@@ -111,11 +116,18 @@ async function adaugaMaterialLimba() {
     }
 
     let cale = null;
+    let dbSalvat = false;
+    adaugaMaterialLimbaInCurs = true;
     try {
         const user = await utilizatorAutentificat();
         if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
         status.textContent = "Se citește PDF-ul pentru Profesorul AI...";
-        const continutAI = await extrageTextDinFisierPDF(fisier);
+        let continutAI = "";
+        try {
+            continutAI = await extrageTextDinFisierPDF(fisier);
+        } catch (pdfError) {
+            console.warn("PDF-ul de limbă nu a putut fi indexat pentru AI:", pdfError);
+        }
         const nume = fisier.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9._-]/g, "_");
         cale = `limba/${capitolId}/${Date.now()}_${nume}`;
         const { error: uploadError } = await supabaseClient.storage.from(BUCKET).upload(cale, fisier, { contentType: "application/pdf", upsert: false });
@@ -124,25 +136,34 @@ async function adaugaMaterialLimba() {
             capitol_id: Number(capitolId), titlu, descriere: descriere || null, pdf: `storage://${BUCKET}/${cale}`, ordine, continut_ai: continutAI || null
         }).select("id").single();
         if (error) throw error;
-        await salveazaDocumentAI({
-            sourceKey: `limba_material:${materialNou.id}:pdf`,
-            sourceType: "limba_material",
-            sourceId: materialNou.id,
-            title: titlu,
-            category: "Limba română",
-            file: fisier,
-            storageRef: `storage://${BUCKET}/${cale}`,
-            text: continutAI,
-            metadata: { capitol_id: Number(capitolId), descriere: descriere || null }
-        });
+        dbSalvat = true;
+        if (continutAI) {
+            try {
+                await salveazaDocumentAI({
+                    sourceKey: `limba_material:${materialNou.id}:pdf`,
+                    sourceType: "limba_material",
+                    sourceId: materialNou.id,
+                    title: titlu,
+                    category: "Limba română",
+                    file: fisier,
+                    storageRef: `storage://${BUCKET}/${cale}`,
+                    text: continutAI,
+                    metadata: { capitol_id: Number(capitolId), descriere: descriere || null }
+                });
+            } catch (aiError) {
+                console.warn("Materialul a fost salvat, dar indexul AI nu a putut fi actualizat:", aiError);
+            }
+        }
         status.textContent = "Materialul a fost încărcat.";
         status.style.color = "var(--admin-success, #2e7d32)";
         golesteCampuri("limbaMaterialTitlu", "limbaMaterialDescriere", "limbaMaterialOrdine", "limbaMaterialPDF");
         await incarcaLimbaAdmin();
     } catch (error) {
-        if (cale) await supabaseClient.storage.from(BUCKET).remove([cale]);
+        if (cale && !dbSalvat) await supabaseClient.storage.from(BUCKET).remove([cale]);
         status.textContent = "Nu am putut încărca materialul: " + error.message;
         status.style.color = "var(--admin-error, #c62828)";
+    } finally {
+        adaugaMaterialLimbaInCurs = false;
     }
 }
 
@@ -151,38 +172,57 @@ async function inlocuiesteMaterialLimba(materialId) {
     const fisier = input && input.files[0];
     if (!fisier || (fisier.type !== "application/pdf" && !/\.pdf$/i.test(fisier.name))) return alert("Selectează un PDF valid.");
     let caleNoua = null;
+    let dbSalvat = false;
     try {
+        const user = await utilizatorAutentificat();
+        if (!user) throw new Error("Trebuie să fii autentificat ca administrator.");
         const { data: material, error } = await supabaseClient.from("limba_materiale").select("pdf, capitol_id, titlu, descriere").eq("id", materialId).single();
         if (error) throw error;
-        const continutAI = await extrageTextDinFisierPDF(fisier);
+        let continutAI = "";
+        try {
+            continutAI = await extrageTextDinFisierPDF(fisier);
+        } catch (pdfError) {
+            console.warn("PDF-ul de limbă nu a putut fi indexat pentru AI:", pdfError);
+        }
         const nume = fisier.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9._-]/g, "_");
         caleNoua = `limba/${material.capitol_id}/${Date.now()}_${nume}`;
         const upload = await supabaseClient.storage.from(BUCKET).upload(caleNoua, fisier, { contentType: "application/pdf", upsert: false });
         if (upload.error) throw upload.error;
         const update = await supabaseClient.from("limba_materiale").update({ pdf: `storage://${BUCKET}/${caleNoua}`, continut_ai: continutAI || null }).eq("id", materialId);
         if (update.error) throw update.error;
-        await salveazaDocumentAI({
-            sourceKey: `limba_material:${materialId}:pdf`,
-            sourceType: "limba_material",
-            sourceId: materialId,
-            title: material.titlu || fisier.name,
-            category: "Limba română",
-            file: fisier,
-            storageRef: `storage://${BUCKET}/${caleNoua}`,
-            text: continutAI,
-            metadata: { capitol_id: Number(material.capitol_id), descriere: material.descriere || null }
-        });
+        dbSalvat = true;
+        try {
+            if (continutAI) {
+                await salveazaDocumentAI({
+                    sourceKey: `limba_material:${materialId}:pdf`,
+                    sourceType: "limba_material",
+                    sourceId: materialId,
+                    title: material.titlu || fisier.name,
+                    category: "Limba română",
+                    file: fisier,
+                    storageRef: `storage://${BUCKET}/${caleNoua}`,
+                    text: continutAI,
+                    metadata: { capitol_id: Number(material.capitol_id), descriere: material.descriere || null }
+                });
+            } else if (typeof stergeDocumenteAISursa === "function") {
+                await stergeDocumenteAISursa("limba_material", materialId);
+            }
+        } catch (aiError) {
+            console.warn("PDF-ul a fost înlocuit, dar indexul AI nu a putut fi actualizat:", aiError);
+        }
         const veche = obtineCaleResursa(material.pdf, BUCKET);
         if (veche) await supabaseClient.storage.from(BUCKET).remove([veche]);
         await incarcaLimbaAdmin();
     } catch (error) {
-        if (caleNoua) await supabaseClient.storage.from(BUCKET).remove([caleNoua]);
+        if (caleNoua && !dbSalvat) await supabaseClient.storage.from(BUCKET).remove([caleNoua]);
         alert("Nu am putut înlocui PDF-ul: " + error.message);
     }
 }
 
 async function stergeMaterialLimba(materialId) {
     if (!confirm("Sigur vrei să ștergi materialul?")) return;
+    const user = await utilizatorAutentificat();
+    if (!user) return alert("Trebuie să fii autentificat ca administrator.");
     const { data: material, error } = await supabaseClient.from("limba_materiale").select("pdf").eq("id", materialId).single();
     if (error) return alert(error.message);
     const result = await supabaseClient.from("limba_materiale").delete().eq("id", materialId);
@@ -196,7 +236,10 @@ async function stergeMaterialLimba(materialId) {
 
 async function stergeCapitolLimba(capitolId) {
     if (!confirm("Sigur vrei să ștergi capitolul și materialele lui?")) return;
-    const { data: materiale } = await supabaseClient.from("limba_materiale").select("id, pdf").eq("capitol_id", capitolId);
+    const user = await utilizatorAutentificat();
+    if (!user) return alert("Trebuie să fii autentificat ca administrator.");
+    const { data: materiale, error: selectError } = await supabaseClient.from("limba_materiale").select("id, pdf").eq("capitol_id", capitolId);
+    if (selectError) return alert("Nu am putut citi materialele capitolului: " + selectError.message);
     const result = await supabaseClient.from("limba_capitole").delete().eq("id", capitolId);
     if (result.error) return alert(result.error.message);
     if (typeof inregistreazaActiuneAdmin === "function") inregistreazaActiuneAdmin("Capitol Limba română șters", "limba_capitol", capitolId);

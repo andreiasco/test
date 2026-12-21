@@ -48,7 +48,11 @@ function afiseazaPagina(hash = window.location.hash) {
         "numere-publicate": "pagina-numere-publicate"
     };
 
-    const paginaId = ancora.startsWith('carte-') ? 'pagina-carti' : (pagini[ancora] || "pagina-acasa");
+    const paginaId = ancora.startsWith('carte-')
+        ? 'pagina-carti'
+        : ancora.startsWith('autor-')
+            ? 'pagina-literatura'
+            : (pagini[ancora] || "pagina-acasa");
     if (paginaId === "pagina-quiz") window.QuizLeaderboard?.refresh?.();
     const esteRutaPrincipala = [
         "acasa", "elevi", "profesori", "scoala-altfel", "jocuri", "profesor-ai", "abonamente", "ajutor", "contact",
@@ -88,6 +92,10 @@ function afiseazaPagina(hash = window.location.hash) {
     const element = document.getElementById(ancora);
     if (ancora.startsWith('carte-') && typeof deschideCarteaDinRuta === 'function') {
         window.requestAnimationFrame(deschideCarteaDinRuta);
+        return;
+    }
+    if (ancora.startsWith('autor-') && typeof deschideAutorulDinRuta === 'function') {
+        window.requestAnimationFrame(deschideAutorulDinRuta);
         return;
     }
     if (element?.matches('details.alma-category')) element.open = true;

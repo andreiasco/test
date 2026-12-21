@@ -115,31 +115,40 @@ function seteazaAccesQuiz(esteAutentificat) {
     // Browsing games is direct; starting an adventure still requires a session.
     document.getElementById("pagina-quiz")?.classList.remove("ascuns");
     document.getElementById("quizNavLink")?.classList.remove("ascuns");
-    if (!esteAutentificat && quizActiv) inchideQuizPlayer();
+    if (!esteAutentificat) {
+        quizLaunchVersion++;
+        if (quizActiv) inchideQuizPlayer();
+        else inchideContainerQuizPreview();
+    }
 }
 async function pornesteQuiz(id) { const { data } = await supabaseClient.auth.getSession(); if (!data?.session) { afiseazaLogin(); return; } const q = quizuriPublice.find(x => String(x.id) === String(id)); if (q) pornesteQuizCuDate(q, false); }
 async function pornesteQuizCuDate(raw, preview = false) {
     const launchVersion = ++quizLaunchVersion;
     const { data } = await supabaseClient.auth.getSession();
-    if (launchVersion !== quizLaunchVersion) return;
+    if (launchVersion !== quizLaunchVersion) { if (preview && !quizActiv) inchideContainerQuizPreview(); return; }
     if (!data?.session) { inchideContainerQuizPreview(); afiseazaLogin(); return; }
     const q = normalizeazaQuiz(raw);
     if (!preview) window.QuizLeaderboard?.selectGame?.(q.id);
-    if (!q.questions.length) return;
+    if (!q.questions.length) { inchideContainerQuizPreview(); return; }
     const adventure = quizHasAdventure(q);
     opresteTimerQuiz();
     if (!adventure) window.CastleQuiz3D?.dispose?.();
     CastleQuizAudio?.ensure?.(); CastleQuizAudio?.ambience?.(quizSoundEnabled && adventure);
     quizActiv = q; quizEstePreview = preview; quizIndexIntrebare = 0; quizScor = 0;
-    quizAttemptId = window.crypto.randomUUID(); quizFinalizedLaunch = null;
+    quizAttemptId = typeof window.crypto?.randomUUID === "function"
+        ? window.crypto.randomUUID()
+        : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`;
+    quizFinalizedLaunch = null;
     quizVieti = quizLivesForMode(q); quizCorecte = 0; quizRaspunsBlocat = true; hangmanState = null;
+    document.getElementById("quizLives")?.classList.remove("castle-life-hit");
     resetTraseuQuiz(); leagaTraseuQuiz();
-    document.getElementById("quizInteractiveLista")?.classList.add("ascuns");
     const player = document.getElementById("quizPlayer");
     if (player) {
         player.classList.remove("ascuns"); player.classList.toggle("quiz-standalone", !adventure);
         player.dataset.world = q.world_theme; player.dataset.gameMode = q.game_mode;
     }
+    window.QuizViewport?.enter?.(player);
+    document.getElementById("quizInteractiveLista")?.classList.add("ascuns");
     const scene = document.getElementById("castleScene");
     if (scene) { scene.hidden = !adventure; scene.setAttribute("aria-label", "Hartă 3D a aventurii — " + quizWorldMeta(q.world_theme).label); }
     const worldLabel = document.getElementById("quizWorldLabel");
@@ -154,7 +163,6 @@ async function pornesteQuizCuDate(raw, preview = false) {
     const label = document.getElementById("quizModeLabel");
     if (label) label.textContent = modeMeta(q).icon + " " + modeMeta(q).label;
     actualizeazaHudQuiz();
-    window.QuizViewport?.enter?.(player);
     const canvas = document.getElementById("castleCanvas");
     if (adventure && window.CastleQuiz3D && canvas) await CastleQuiz3D.init(canvas, q.world_theme, { questions: q.questions });
     if (quizActiv !== q || quizLaunchVersion !== launchVersion) return;
@@ -204,7 +212,8 @@ function randareTraseuQuiz(detail) {
     status.textContent = captions[detail.phase] || `Întâlnirea ${index + 1} din ${total}`;
     toggle.textContent = overview ? "Revino la confruntare" : "Vezi harta";
     toggle.setAttribute("aria-pressed", String(overview));
-    const questionReady = !quizRaspunsBlocat || Boolean(quizRoutePausedTimer) || Boolean(document.getElementById("quizNextButton"));
+    const nextBtn = document.getElementById("quizNextButton");
+    const questionReady = !quizRouteAdvance && quizFinalizedLaunch !== quizLaunchVersion && (!quizRaspunsBlocat || Boolean(quizRoutePausedTimer) || Boolean(nextBtn && !nextBtn.disabled));
     toggle.disabled = quizRouteToggleBusy || !questionReady || !["encounter", "resolved", "overview"].includes(detail.phase);
     const nodes = quizActiv.questions.map((question, position) => {
         const boss = Boolean(question.boss || position === total - 1);
@@ -344,7 +353,7 @@ function shellCard(q, boss, info, body) {
     return `<div class="quiz-question-card castle-question-card quiz-enter">${heading}<h3>${escapeQuizHtml(q.text)}</h3>${body}<div id="quizFeedback" class="quiz-feedback" aria-live="polite"></div></div>`;
 }
 function randareProvocare(q, boss, info) {
-    const stage = document.getElementById("quizQuestionStage"); if (!stage) return; if (q.type === "multiple_choice" || q.type === "true_false") { const letters = ["A", "B", "C", "D"]; stage.innerHTML = shellCard(q, boss, info, `<div class="quiz-answer-grid">${q.answers.map((a, i) => `<button type="button" class="quiz-answer-btn" data-answer-index="${i}"><span>${q.type === "true_false" ? (i === 0 ? "✓" : "✕") : letters[i]}</span><strong>${escapeQuizHtml(a)}</strong></button>`).join("")}</div>`); stage.querySelectorAll("[data-answer-index]").forEach(b => b.addEventListener("click", () => raspundeQuiz(Number(b.dataset.answerIndex)))); }
+    const stage = document.getElementById("quizQuestionStage"); if (!stage) return; if (q.type === "multiple_choice" || q.type === "true_false") { const letters = ["A", "B", "C", "D"]; stage.innerHTML = shellCard(q, boss, info, `<div class="quiz-answer-grid">${q.answers.map((a, i) => `<button type="button" class="quiz-answer-btn" data-answer-index="${i}"><span>${q.type === "true_false" ? (i === 0 ? "✓" : "✕") : (letters[i] || String.fromCharCode(65 + i))}</span><strong>${escapeQuizHtml(a)}</strong></button>`).join("")}</div>`); stage.querySelectorAll("[data-answer-index]").forEach(b => b.addEventListener("click", () => raspundeQuiz(Number(b.dataset.answerIndex)))); }
     else if (q.type === "hangman") { quizVieti = 6; actualizeazaHudQuiz(); hangmanState = { guessed: new Set(), target: q.target, misses: 0, maxMistakes: 6, result: "playing", pending: false, lastGuess: null }; renderHangman(q, boss, info); }
     else renderOrdering(q, boss, info);
 }
@@ -397,11 +406,20 @@ async function ghicesteLitera(letter, q, boss, info) {
         return;
     }
     const resumeTimer = Boolean(quizTimerId), remainingTime = quizTimpRamas;
-    opresteTimerQuiz(); quizRaspunsBlocat = true; state.pending = true;
+    opresteTimerQuiz();
     state.misses++; quizVieti--; if (quizVieti <= 0) state.result = "lost";
-    actualizeazaHudQuiz(); renderHangman(q, boss, info); CastleQuizAudio?.wrong?.();
+    actualizeazaHudQuiz(); CastleQuizAudio?.wrong?.();
     document.getElementById("quizLives")?.classList.add("castle-life-hit");
     setTimeout(() => { if (current()) document.getElementById("quizLives")?.classList.remove("castle-life-hit"); }, 600);
+    if (!quizHasAdventure() && quizVieti > 0) {
+        state.pending = false; quizRaspunsBlocat = false;
+        renderHangman(q, boss, info);
+        if (resumeTimer) pornesteTimerQuiz(remainingTime, true);
+        if (quizRouteState) randareTraseuQuiz(quizRouteState);
+        return;
+    }
+    quizRaspunsBlocat = true; state.pending = true;
+    renderHangman(q, boss, info);
     if (quizHasAdventure()) await window.CastleQuiz3D?.wrong?.({ fatal: quizVieti <= 0 });
     if (!current()) return;
     if (quizVieti <= 0) return finalizeazaQuiz(false, true);
@@ -487,7 +505,8 @@ async function urmatoareaIntrebareQuiz() {
     quizRouteAdvance = transition; quizRaspunsBlocat = true;
     const button = document.getElementById("quizNextButton"); if (button) button.disabled = true;
     try {
-        if (quizHasAdventure() && window.CastleQuiz3D) await CastleQuiz3D.nextRoom();
+        const isLastQuestion = quizIndexIntrebare + 1 >= quizActiv.questions.length;
+        if (!isLastQuestion && quizHasAdventure() && window.CastleQuiz3D) await CastleQuiz3D.nextRoom();
         if (quizActiv !== transition.quiz || quizIndexIntrebare !== transition.index || quizLaunchVersion !== transition.launch) return;
         quizIndexIntrebare++; hangmanState = null;
         if (quizIndexIntrebare >= quizActiv.questions.length) return await finalizeazaQuiz(true);
@@ -520,7 +539,7 @@ async function finalizeazaQuiz(victorie = true, gameOver = false) {
     document.getElementById("quizBackButton")?.addEventListener("click", inchideQuizPlayer);
     if (!preview) window.QuizLeaderboard?.submit?.({ attemptId, quizId: activeQuiz.id, correct: quizCorecte, total });
 }
-function inchideQuizPlayer() { quizLaunchVersion++; window.QuizViewport?.leave?.(); opresteTimerQuiz(); CastleQuizAudio?.dispose?.(); window.CastleQuiz3D?.dispose?.(); quizActiv = null; hangmanState = null; quizRaspunsBlocat = true; resetTraseuQuiz(); const stage = document.getElementById("quizQuestionStage"); if (stage) stage.onkeydown = null; document.getElementById("quizPlayer")?.classList.add("ascuns"); document.getElementById("quizInteractiveLista")?.classList.remove("ascuns"); stage?.classList.remove("ascuns"); document.getElementById("quizRezultat")?.classList.add("ascuns"); inchideContainerQuizPreview(); }
+function inchideQuizPlayer() { quizLaunchVersion++; opresteTimerQuiz(); CastleQuizAudio?.dispose?.(); window.CastleQuiz3D?.dispose?.(); quizActiv = null; hangmanState = null; quizRaspunsBlocat = true; document.getElementById("quizLives")?.classList.remove("castle-life-hit"); resetTraseuQuiz(); const stage = document.getElementById("quizQuestionStage"); if (stage) stage.onkeydown = null; document.getElementById("quizPlayer")?.classList.add("ascuns"); document.getElementById("quizInteractiveLista")?.classList.remove("ascuns"); stage?.classList.remove("ascuns"); document.getElementById("quizRezultat")?.classList.add("ascuns"); window.QuizViewport?.leave?.(); inchideContainerQuizPreview(); }
 function initializeazaQuizPlayer() {
     leagaTraseuQuiz();
     const bind = (id, handler) => {
