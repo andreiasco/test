@@ -221,6 +221,18 @@ async function loginUtilizator() {
     }
 }
 
+function actualizeazaCampuriInscriere() {
+    const profesor = document.getElementById("registerRole")?.value === "profesor";
+    const elevFields = document.getElementById("registerStudentFields");
+    const profesorFields = document.getElementById("registerTeacherFields");
+    if (elevFields) elevFields.hidden = profesor;
+    if (profesorFields) profesorFields.hidden = !profesor;
+    const clasa = document.getElementById("registerClass");
+    const materie = document.getElementById("registerSubject");
+    if (clasa) { clasa.disabled = profesor; clasa.required = !profesor; }
+    if (materie) { materie.disabled = !profesor; materie.required = profesor; }
+}
+
 async function inregistreazaUtilizator() {
 
     const email = normalizeazaEmail(document.getElementById("registerEmail").value);
@@ -240,6 +252,22 @@ async function inregistreazaUtilizator() {
         return;
     }
 
+    const field = id => String(document.getElementById(id)?.value || "").trim();
+    const school_county = field("registerCounty");
+    const school_locality = field("registerLocality");
+    const school_name = field("registerSchool");
+    const student_class = role === "elev" ? field("registerClass") : null;
+    const teaching_subject = role === "profesor" ? field("registerSubject") : null;
+    const counties = typeof JUDETE_INSCRIERE !== "undefined" ? JUDETE_INSCRIERE : [];
+    if (!counties.includes(school_county) || !school_locality || school_locality.length > 100 ||
+        !school_name || school_name.length > 200 ||
+        (role === "elev" && (!student_class || student_class.length > 40)) ||
+        (role === "profesor" && (!teaching_subject || teaching_subject.length > 120))) {
+        mesaj.textContent = "Completează județul, localitatea, numele școlii și " + (role === "elev" ? "clasa." : "materia predată.");
+        mesaj.style.color = "#c62828";
+        return;
+    }
+
     mesaj.textContent = "Se creează contul...";
     mesaj.style.color = "#7b2450";
 
@@ -252,7 +280,8 @@ async function inregistreazaUtilizator() {
                 // pagina detectează type=signup și redirecționează automat către index.html.
                 emailRedirectTo: obtineUrlSite("reset-password.html"),
                 data: {
-                    role
+                    role, school_county, school_locality, school_name,
+                    student_class, teaching_subject
                 }
             }
         });
@@ -857,7 +886,10 @@ document.addEventListener(
             )
         ) {
 
-            loginAdmin();
+            if (event.target?.tagName === "BUTTON" || event.target?.tagName === "SELECT") return;
+            event.preventDefault?.();
+            if (!document.getElementById("registerForm")?.classList.contains("ascuns")) inregistreazaUtilizator();
+            else loginAdmin();
 
         }
 

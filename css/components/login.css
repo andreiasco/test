@@ -396,3 +396,7 @@
     border-radius: 10px;
     font-size: 16px;
 }
+/* Datele școlare se adaptează rolului ales. */
+body #registerForm label {display: block; margin-top: .65rem; font-weight: 600; text-align: left}
+body #registerForm [hidden] {display: none !important}
+body #registerForm input, body #registerForm select {box-sizing: border-box; max-width: 100%}
