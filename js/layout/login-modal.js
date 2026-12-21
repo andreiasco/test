@@ -57,7 +57,7 @@ const LOGIN_MODAL_HTML = `
                 <label for="registerSubject">Materia predată</label>
                 <input id="registerSubject" type="text" placeholder="Ex.: Limba și literatura română" maxlength="120" disabled>
             </div>
-            <button class="login-btn" onclick="inregistreazaUtilizator()">📝 Creează cont</button>
+            <button id="registerSubmit" class="login-btn" onclick="inregistreazaUtilizator()">📝 Creează cont</button>
         </div>
 
         <p id="loginMesaj" role="status" aria-live="polite"></p>

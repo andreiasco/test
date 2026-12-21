@@ -324,3 +324,26 @@ test('missing or invalid school information blocks account creation', async () =
         const f=loadAuth();f.el(id).value=value;await f.w.inregistreazaUtilizator();assert.equal(f.calls.signUp.length,0,id);
     }
 });
+
+test('signup shows actionable provider errors without blaming school data', async () => {
+    const cases=[
+        [{code:'over_email_send_rate_limit'},/Limita de emailuri/],
+        [{code:'email_address_not_authorized'},/SMTP/],
+        [{code:'user_already_exists'},/Există deja un cont/],
+        [{code:'unexpected_failure',message:'Database error saving new user'},/baza de date/],
+        [{message:'Error sending confirmation email'},/confirmare nu a putut fi trimis/],
+        [{name:'AuthRetryableFetchError'},/Conexiunea/]
+    ];
+    for (const [error,expected] of cases) {
+        const f=loadAuth();f.w.supabaseClient.auth.signUp=async()=>({data:null,error});
+        await f.w.inregistreazaUtilizator();assert.match(f.el('loginMesaj').textContent,expected);
+    }
+});
+test('repeated signup clicks make only one in-flight request and failure allows retry', async () => {
+    const f=loadAuth();let done,count=0;
+    f.w.supabaseClient.auth.signUp=()=>{count++;return new Promise(resolve=>{done=resolve})};
+    const pending=f.w.inregistreazaUtilizator();await f.w.inregistreazaUtilizator();assert.equal(count,1);
+    done({data:null,error:{code:'over_request_rate_limit'}});await pending;
+    f.w.supabaseClient.auth.signUp=async()=>{count++;return {data:{session:null,user:{id:'qa'}},error:null}};
+    await f.w.inregistreazaUtilizator();assert.equal(count,2);assert.match(f.el('loginMesaj').textContent,/Cont creat/);
+});
