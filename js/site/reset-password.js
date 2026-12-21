@@ -1,8 +1,32 @@
 const RESET_PASSWORD_MIN_LENGTH = 12;
+const CHEIE_ULTIMA_ACTIVITATE = "romana_ultima_activitate";
 
+const pageTitle = document.getElementById("titluPagina");
+const pageDescription = document.getElementById("descriere");
 const resetPasswordForm = document.getElementById("resetPasswordForm");
 const resetPasswordMessage = document.getElementById("resetPasswordMessage");
 const resetPasswordButton = document.getElementById("resetPasswordButton");
+
+function getInitialAuthCallback() {
+    const hashRaw = (window.__INITIAL_AUTH_HASH__ ?? window.location.hash ?? "").replace(/^#/, "");
+    const searchRaw = (window.__INITIAL_AUTH_SEARCH__ ?? window.location.search ?? "").replace(/^\?/, "");
+    const hashParams = new URLSearchParams(hashRaw);
+    const searchParams = new URLSearchParams(searchRaw);
+
+    const type = hashParams.get("type") || searchParams.get("type") || "";
+    const errorCode =
+        hashParams.get("error_code") ||
+        searchParams.get("error_code") ||
+        hashParams.get("error") ||
+        searchParams.get("error") ||
+        "";
+
+    return {
+        type,
+        errorCode,
+        isEmailConfirmation: type === "signup" || type === "email"
+    };
+}
 
 function resetPasswordIsStrong(password) {
     return password.length >= RESET_PASSWORD_MIN_LENGTH &&
@@ -71,7 +95,58 @@ async function handlePasswordReset(event) {
     }
 }
 
+async function handleEmailConfirmation() {
+    document.title = "Cont confirmat";
+    if (pageTitle) pageTitle.textContent = "Cont confirmat";
+    if (pageDescription) pageDescription.textContent = "Adresa ta de email a fost confirmată cu succes.";
+    resetPasswordForm.classList.add("ascuns");
+    resetPasswordButton.classList.add("ascuns");
+
+    try {
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) {
+            throw error;
+        }
+
+        if (window.localStorage) {
+            localStorage.setItem(CHEIE_ULTIMA_ACTIVITATE, Date.now().toString());
+        }
+
+        if (data && data.session) {
+            showResetPasswordMessage("Contul este activ. Te redirecționăm către pagina principală...");
+        } else {
+            showResetPasswordMessage("Contul a fost confirmat. Te redirecționăm către pagina principală pentru conectare...");
+        }
+
+        window.setTimeout(() => {
+            window.location.replace("index.html");
+        }, 800);
+    } catch (error) {
+        console.error("Email confirmation session error:", error);
+        showResetPasswordMessage(
+            "Contul a fost confirmat, dar sesiunea nu a putut fi pornită automat. Te poți conecta de pe pagina principală."
+        );
+    }
+}
+
 async function initializePasswordReset() {
+    const authCallback = getInitialAuthCallback();
+
+    if (authCallback.isEmailConfirmation && !authCallback.errorCode) {
+        await handleEmailConfirmation();
+        return;
+    }
+
+    if (authCallback.errorCode) {
+        resetPasswordForm.classList.add("ascuns");
+        resetPasswordButton.classList.add("ascuns");
+        showResetPasswordMessage(
+            "Linkul nu este valid sau a expirat. Dacă ai confirmat deja contul, te poți conecta pe pagina principală; pentru resetarea parolei, solicită un link nou.",
+            true
+        );
+        return;
+    }
+
     try {
         if (!(await hasRecoverySession())) {
             resetPasswordForm.classList.add("ascuns");
