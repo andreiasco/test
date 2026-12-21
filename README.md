@@ -171,7 +171,8 @@ Versiunea actuală include un creator de quiz pentru administrator și un player
 - după greșeală monstrul poate spune „De data aceasta te iert. Te las să treci mai departe.”;
 - la 0 vieți quiz-ul se termină imediat (Game Over);
 - ultima întrebare este tratată automat ca boss final (dragon);
-- la final se calculează scorul și bonusul pentru viețile rămase;
+- fiecare răspuns corect valorează 1 punct; la final, totalul este numărul răspunsurilor corecte, fără bonusuri;
+- clasamentul comun adună punctele din jocurile finalizate și poate fi golit de administrator din secțiunea Jocuri; configurare în `supabase/QUIZ_LEADERBOARD.md`;
 - administratorul poate alege tipul întrebării (alegere multiplă / adevărat-fals), monstrul, replicile și explicația;
 - există previzualizare înainte de publicare.
 
@@ -317,3 +318,17 @@ Notă: extragerea folosește PDF.js și funcționează pentru PDF-uri cu text se
 # Manuale digitale
 
 Secțiunea Elevi → Manuale digitale organizează manualele pe clase (IX–XII) și alfabetic după materie și titlu. Administrare: Resurse elevi → Manuale digitale. Rulează `supabase/manuale-digitale.sql` în SQL Editor; pașii sunt în [instrucțiunile de configurare](supabase/MANUALE_DIGITALE.md).
+
+# Clasament separat pentru fiecare joc și Match-up turcoaz
+
+Clasamentul se alege după jocul publicat, prin butonul „Clasament” din catalog sau selectorul de joc. La pornirea unui joc se selectează automat clasamentul său. Resetarea administratorului afectează doar jocul selectat. Match-up are un fundal în degrade albastru-petrol și turcoaz; etichetele mobile rămân colorate, iar indiciile au text alb pe fundal transparent.
+
+**Activare în Supabase:** după `supabase/quiz-leaderboard.sql`, rulează `supabase/quiz-game-leaderboard.sql` în SQL Editor, apoi reîncarcă pagina. Fără această migrare, interfața afișează că separarea pe jocuri așteaptă activarea. Publicarea pe GitHub Pages nu execută migrările Supabase.
+
+Totalurile istorice rămân în tabela veche. Nu pot fi împărțite retrospectiv, deoarece chitanțele vechi nu identifică jocul. După migrare, rezultatele noi se acumulează separat pe joc; chitanțele existente previn dublarea lor. Migrarea poate fi rulată din nou fără pierderea punctajelor.
+
+Verificare: `node --test tests/quiz-game-leaderboard-db.test.cjs tests/quiz-leaderboard-db.test.cjs tests/quiz-leaderboard.test.cjs tests/match-up.test.cjs` (necesită jsdom și @electric-sql/pglite).
+
+## Bolta cerească Match-up
+
+Fundalul include 2535 de stele cu poziții și magnitudini din catalogul d3-celestial/Hipparcos, într-o proiecție stereografică în jurul polului ceresc nordic. Stelele se rotesc împreună, accelerat (o rotație în 180 de secunde), păstrând formele constelațiilor. Este o reprezentare a cerului boreal, nu o simulare a orizontului la locația și ora utilizatorului. Animația se oprește la `prefers-reduced-motion`. Sursa și licența sunt în `assets/match-up/STARS-LICENSE.txt`.
