@@ -61,6 +61,48 @@ function parolaEstePuternica(password) {
         /\d/.test(password);
 }
 
+function obtineUrlSite(pagina = "index.html") {
+    return new URL(pagina, window.location.href).href;
+}
+
+function citesteParametriCallbackAuth() {
+    const hashRaw = (window.location.hash || "").replace(/^#/, "");
+    const searchRaw = (window.location.search || "").replace(/^\?/, "");
+    const hashParams = new URLSearchParams(hashRaw);
+    const searchParams = new URLSearchParams(searchRaw);
+
+    const areToken =
+        hashParams.has("access_token") ||
+        hashParams.has("refresh_token") ||
+        searchParams.has("code") ||
+        searchParams.has("token_hash");
+
+    const errorCode =
+        hashParams.get("error_code") ||
+        searchParams.get("error_code") ||
+        hashParams.get("error") ||
+        searchParams.get("error") ||
+        "";
+
+    const errorDescription =
+        hashParams.get("error_description") ||
+        searchParams.get("error_description") ||
+        "";
+
+    const type =
+        hashParams.get("type") ||
+        searchParams.get("type") ||
+        "";
+
+    return {
+        esteCallback: areToken || Boolean(errorCode),
+        areToken,
+        errorCode,
+        errorDescription,
+        type
+    };
+}
+
 function schimbaAuthForm(formular) {
 
     const esteRegister = formular === "register";
@@ -206,6 +248,9 @@ async function inregistreazaUtilizator() {
             email,
             password,
             options: {
+                // Folosim reset-password.html deoarece este singurul Redirect URL permis în Supabase;
+                // pagina detectează type=signup și redirecționează automat către index.html.
+                emailRedirectTo: obtineUrlSite("reset-password.html"),
                 data: {
                     role
                 }
@@ -287,9 +332,7 @@ async function reseteazaParola() {
                 .resetPasswordForEmail(
                     email,
                     {
-                        redirectTo:
-                            window.location.origin +
-                            "/reset-password.html"
+                        redirectTo: obtineUrlSite("reset-password.html")
                     }
                 );
 
@@ -592,6 +635,32 @@ function noteazaActivitate() {
     localStorage.setItem(CHEIE_ULTIMA_ACTIVITATE, Date.now().toString());
 }
 
+const callbackAuthInitial = citesteParametriCallbackAuth();
+if (callbackAuthInitial.esteCallback) {
+    noteazaActivitate();
+}
+
+function afiseazaEroareCallbackAuth(callback) {
+    if (!callback || !callback.errorCode) return;
+
+    const modal = document.getElementById("loginModal");
+    const mesaj = document.getElementById("loginMesaj");
+
+    if (modal && mesaj) {
+        if (typeof schimbaAuthForm === "function" && document.getElementById("loginForm")) {
+            schimbaAuthForm("login");
+        }
+        modal.classList.remove("ascuns");
+        mesaj.textContent =
+            "Linkul de confirmare a expirat sau a fost deja folosit. Încearcă să te conectezi sau creează un cont nou.";
+        mesaj.style.color = "#c62828";
+    }
+
+    if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState({}, document.title, window.location.pathname);
+    }
+}
+
 function aExpiratAbsenta() {
     const ultima = Number(localStorage.getItem(CHEIE_ULTIMA_ACTIVITATE));
     if (!ultima) return false;
@@ -650,7 +719,15 @@ async function verificaSesiunea() {
 
     try {
 
-        await verificaAbsentaSiDelogheaza();
+        if (callbackAuthInitial.errorCode) {
+            afiseazaEroareCallbackAuth(callbackAuthInitial);
+        }
+
+        if (callbackAuthInitial.esteCallback) {
+            noteazaActivitate();
+        } else {
+            await verificaAbsentaSiDelogheaza();
+        }
 
         const {
             data,
@@ -714,6 +791,8 @@ supabaseClient.auth.onAuthStateChange(
 
 
         if (session) {
+
+            noteazaActivitate();
 
             actualizeazaStareAutentificare(session.user);
 
