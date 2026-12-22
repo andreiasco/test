@@ -129,6 +129,10 @@ function loadAuth({ url = 'https://andreiasco.github.io/test/', oldActivity = fa
                 })
             }),
             auth: {
+                signInWithPassword: async () => ({
+                    data: null,
+                    error: { message: 'Email not confirmed' }
+                }),
                 signUp: async (payload) => {
                     calls.signUp.push(payload);
                     return { data: { user: { id: 'u1', email: payload.email }, session: null }, error: null };
@@ -228,6 +232,15 @@ test('signUp passes emailRedirectTo pointing to the allowlisted reset-password.h
         'https://andreiasco.github.io/test/reset-password.html'
     );
     assert.equal(f.calls.signUp[0].options.data.role, 'elev');
+    assert.match(f.el('loginMesaj').textContent, /email de confirmare/i);
+    assert.doesNotMatch(f.el('loginMesaj').textContent, /Cont creat/i);
+});
+
+test('loginUtilizator tells the user when the account email is not confirmed yet', async () => {
+    const f = loadAuth({ url: 'https://andreiasco.github.io/test/#acasa' });
+    f.el('loginPassword').value = 'ParolaPuternica1';
+    await f.w.loginUtilizator();
+    assert.match(f.el('loginMesaj').textContent, /nu este încă confirmat/i);
 });
 
 test('resetPasswordForEmail passes redirectTo preserving the GitHub Pages repo subpath', async () => {
@@ -345,5 +358,5 @@ test('repeated signup clicks make only one in-flight request and failure allows 
     const pending=f.w.inregistreazaUtilizator();await f.w.inregistreazaUtilizator();assert.equal(count,1);
     done({data:null,error:{code:'over_request_rate_limit'}});await pending;
     f.w.supabaseClient.auth.signUp=async()=>{count++;return {data:{session:null,user:{id:'qa'}},error:null}};
-    await f.w.inregistreazaUtilizator();assert.equal(count,2);assert.match(f.el('loginMesaj').textContent,/Cont creat/);
+    await f.w.inregistreazaUtilizator();assert.equal(count,2);assert.match(f.el('loginMesaj').textContent,/email de confirmare/i);
 });
