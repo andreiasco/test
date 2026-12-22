@@ -21,6 +21,10 @@
 
     <div id="site"></div>
 
+    <script>
+        window.__INITIAL_AUTH_HASH__ = window.location.hash || "";
+        window.__INITIAL_AUTH_SEARCH__ = window.location.search || "";
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
     <script src="js/core/config.js"></script>
@@ -75,6 +79,7 @@
     <script src="js/site/pdf.js"></script>
     <script src="js/site/magazine.js"></script>
     <script src="js/site/education-resources.js?v=manuale-liceu-3"></script>
+    <script src="js/site/profesor-profile.js"></script>
     <script src="js/site/quiz-audio.js"></script>
     <script src="js/site/castle-assets.js"></script>
     <script src="js/site/castle-materials.js"></script>
@@ -113,7 +118,7 @@
     <script src="js/admin/education-editors.js?v=manuale-liceu-4"></script>
     <script src="js/admin/panel-navigation.js"></script>
     <script src="js/core/theme-quiz.js"></script>
-    <script src="js/core/auth.js?v=signup-errors-2"></script>
+    <script src="js/core/auth.js?v=signup-merge-1"></script>
     <script src="js/init.js"></script>
 
 </body>

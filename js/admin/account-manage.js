@@ -188,6 +188,12 @@ async function incarcaRoluriContAdmin() {
 }
 
 async function schimbaRolUtilizator(id, rolNou) {
+    const user = await utilizatorAutentificat();
+    if (!user) {
+        alert("Trebuie să fii autentificat ca administrator.");
+        return;
+    }
+
     const profil = adminContProfiluri.find(p => String(p.id) === String(id));
 
     const { error } = await supabaseClient.from("profiles").update({ role: rolNou }).eq("id", id);
@@ -198,11 +204,18 @@ async function schimbaRolUtilizator(id, rolNou) {
     }
 
     await inregistreazaActiuneAdmin("Rol schimbat", "utilizator", profil?.email || id, { rol_nou: rolNou });
+    await incarcaStatisticiContAdmin();
     await incarcaRoluriContAdmin();
     await incarcaJurnalContAdmin();
 }
 
 async function stergeContUtilizator(id, email) {
+    const user = await utilizatorAutentificat();
+    if (!user) {
+        alert("Trebuie să fii autentificat ca administrator.");
+        return;
+    }
+
     if (!confirm(`Sigur vrei să ștergi definitiv contul „${email || id}”? Această acțiune este ireversibilă.`)) {
         return;
     }

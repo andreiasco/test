@@ -74,6 +74,7 @@ window.CastleQuiz3D = (() => {
                 });
             }
             obj.shadow?.dispose?.();
+            if (obj.isInstancedMesh && typeof obj.dispose === "function") obj.dispose();
         });
         geometries.forEach(geometry => geometry.dispose());
         materials.forEach(material => material.dispose());
@@ -103,6 +104,7 @@ window.CastleQuiz3D = (() => {
     }
 
     function prepareActorMaterials(root, kind, type) {
+        const originals = new Set();
         root.traverse(obj => {
             if (!obj.isMesh) return;
             if (!obj.geometry.getAttribute("normal")) obj.geometry.computeVertexNormals();
@@ -111,6 +113,7 @@ window.CastleQuiz3D = (() => {
             const leather = /boot|belt/.test(name);
             const skin = /head|hand/.test(name) && !metal;
             const tune = material => {
+                if (material) originals.add(material);
                 const copy = material.clone();
                 if (copy.isMeshStandardMaterial) {
                     copy.metalness = metal ? 0.72 : 0;
@@ -123,6 +126,7 @@ window.CastleQuiz3D = (() => {
             };
             obj.material = Array.isArray(obj.material) ? obj.material.map(tune) : tune(obj.material);
         });
+        originals.forEach(material => material.dispose?.());
     }
 
     function softTexture(color) {
@@ -209,6 +213,7 @@ window.CastleQuiz3D = (() => {
             m.userData.fxVelocity = new THREE.Vector3(Math.cos(a) * radial, up, Math.sin(a) * radial);
             group.add(m); created.push(m);
         }
+        material.dispose();
         fxBursts.push({ items: created, born: performance.now(), life: life * 1000 });
     }
 
@@ -993,7 +998,7 @@ window.CastleQuiz3D = (() => {
             activeTween = token;
             function step(now) {
                 if (cancelled) return;
-                const p = reducedMotion() ? 1 : Math.min(1, (now - start) / Math.max(1, duration));
+                const p = reducedMotion() ? 1 : Math.max(0, Math.min(1, (now - start) / Math.max(1, duration)));
                 updater(easing(p));
                 if (p < 1) frame = requestAnimationFrame(step);
                 else { if (activeTween === token) activeTween = null; resolve(); }

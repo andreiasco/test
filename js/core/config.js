@@ -29,6 +29,6 @@ const site =
     document.getElementById("site");
 
 const estePaginaAdmin =
-    window.location.pathname.endsWith("admin.html");
+    /(?:^|\/)admin(?:\.html)?\/?$/i.test(window.location.pathname);
 
 

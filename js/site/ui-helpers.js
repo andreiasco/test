@@ -9,18 +9,21 @@ const searchContainer =
     document.querySelector(".search-container");
 
 
-searchToggle.addEventListener("click", function () {
+if (searchToggle && searchContainer) {
+    searchToggle.addEventListener("click", function () {
 
-    searchContainer.classList.toggle("ascuns");
-    searchToggle.setAttribute("aria-expanded", String(!searchContainer.classList.contains("ascuns")));
+        searchContainer.classList.toggle("ascuns");
+        searchToggle.setAttribute("aria-expanded", String(!searchContainer.classList.contains("ascuns")));
 
-    if (!searchContainer.classList.contains("ascuns")) {
+        if (!searchContainer.classList.contains("ascuns")) {
 
-        searchInput.focus();
+            const input = typeof searchInput !== "undefined" ? searchInput : document.getElementById("searchInput");
+            input?.focus();
 
-    }
+        }
 
-});
+    });
+}
 
 
 // ======================================================
@@ -28,14 +31,21 @@ searchToggle.addEventListener("click", function () {
 // ======================================================
 
 function escapeHTML(text) {
+    return String(text ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+}
 
-    const div =
-        document.createElement("div");
-
-    div.textContent =
-        text || "";
-
-    return div.innerHTML;
+function sanitizeazaUrlExtern(url) {
+    try {
+        const parsed = new URL(String(url || "").trim());
+        return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
+    } catch {
+        return "";
+    }
 }
 
 function golesteCampuri(...iduri) {
@@ -53,9 +63,9 @@ function golesteCampuri(...iduri) {
 
 
 document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !searchContainer.classList.contains('ascuns')) {
+    if (event.key === 'Escape' && searchContainer && !searchContainer.classList.contains('ascuns')) {
         searchContainer.classList.add('ascuns');
-        searchToggle.setAttribute('aria-expanded', 'false');
-        searchToggle.focus();
+        searchToggle?.setAttribute('aria-expanded', 'false');
+        searchToggle?.focus();
     }
 });
