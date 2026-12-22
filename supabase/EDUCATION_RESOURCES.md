@@ -5,8 +5,7 @@
 În **Supabase → SQL Editor**, rulează în ordine:
 
 1. `education-resources.sql`: creează cele zece colecții educaționale de bază, cu tabele distincte, RLS și bucketul privat `ResurseEducationale`.
-2. `manuale-digitale.sql`: adaugă colecția Manuale digitale și accesul la fișierele sale. Vezi [instrucțiunile](MANUALE_DIGITALE.md).
-3. Reîncarcă site-ul și panoul administratorului.
+2. Reîncarcă site-ul și panoul administratorului.
 
 Aceste scripturi nu au fost executate automat. Autorii, operele, clasele și capitolele existente, quiz-urile, contribuțiile profesorilor și numerele revistei nu sunt modificate.
 
