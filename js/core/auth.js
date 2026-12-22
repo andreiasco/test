@@ -22,22 +22,27 @@ function afiseazaLogin() {
 }
 
 
+function curataParoleAuth() {
+    const loginPass = document.getElementById("loginPassword");
+    const registerPass = document.getElementById("registerPassword");
+    if (loginPass) loginPass.value = "";
+    if (registerPass) registerPass.value = "";
+}
+
 function inchideLogin() {
 
     document
         .getElementById(
             "loginModal"
         )
-        .classList.add(
+        ?.classList.add(
             "ascuns"
         );
 
 
-    document
-        .getElementById(
-            "loginMesaj"
-        )
-        .textContent = "";
+    const mesaj = document.getElementById("loginMesaj");
+    if (mesaj) mesaj.textContent = "";
+    curataParoleAuth();
 
 }
 
@@ -49,6 +54,7 @@ function inchideLogin() {
 const LUNGIME_MINIMA_PAROLA = 12;
 let rolUtilizatorCurent = null;
 let authStateVersion = 0;
+let utilizatorAutentificatCurentId = null;
 
 function normalizeazaEmail(email) {
     return email.trim().toLowerCase();
@@ -66,8 +72,8 @@ function obtineUrlSite(pagina = "index.html") {
 }
 
 function citesteParametriCallbackAuth() {
-    const hashRaw = (window.location.hash || "").replace(/^#/, "");
-    const searchRaw = (window.location.search || "").replace(/^\?/, "");
+    const hashRaw = (window.__INITIAL_AUTH_HASH__ ?? window.location.hash ?? "").replace(/^#/, "");
+    const searchRaw = (window.__INITIAL_AUTH_SEARCH__ ?? window.location.search ?? "").replace(/^\?/, "");
     const hashParams = new URLSearchParams(hashRaw);
     const searchParams = new URLSearchParams(searchRaw);
 
@@ -203,6 +209,7 @@ async function loginUtilizator() {
         inchideLogin();
 
         actualizeazaStareAutentificare(data.user);
+        afiseazaAdmin(data.user);
 
 
     } catch (error) {
@@ -212,8 +219,10 @@ async function loginUtilizator() {
             error
         );
 
-        mesaj.textContent =
-            "Email sau parolă incorectă.";
+        const mesajEroare = String(error?.message || "").toLowerCase();
+        mesaj.textContent = mesajEroare.includes("email not confirmed")
+            ? "Contul nu este încă confirmat. Apasă pe linkul de confirmare din email înainte să te conectezi."
+            : "Email sau parolă incorectă.";
 
         mesaj.style.color =
             "#c62828";
@@ -323,8 +332,10 @@ async function inregistreazaUtilizator() {
         if (data.session && data.user) {
             inchideLogin();
             actualizeazaStareAutentificare(data.user);
+            afiseazaAdmin(data.user);
         } else {
-            mesaj.textContent = "Cont creat. Verifică emailul pentru confirmare, apoi conectează-te.";
+            curataParoleAuth();
+            mesaj.textContent = "Ți-am trimis un email de confirmare. Contul va deveni activ abia după ce apeși pe linkul din email (verifică și folderul Spam).";
             mesaj.style.color = "#2e7d32";
         }
     } catch (error) {
@@ -453,6 +464,7 @@ async function obtineRolUtilizator(user) {
 async function actualizeazaStareAutentificare(user) {
 
     const stateVersion = ++authStateVersion;
+    utilizatorAutentificatCurentId = user?.id || null;
 
     const status = document.getElementById("authStatus");
     const logoutButton = document.getElementById("logoutButton");
@@ -478,6 +490,7 @@ async function actualizeazaStareAutentificare(user) {
 
     // Profilul de progres (elev) si tab-ul de cont (profesor) sunt specifice fiecarui rol.
     if (role === "elev") {
+        if (typeof rolContActiv !== "undefined") rolContActiv = null;
         profileButton?.classList.remove("ascuns");
         if (typeof actualizeazaProfilElev === "function") actualizeazaProfilElev(user);
     } else if (role === "profesor") {
@@ -494,6 +507,8 @@ async function actualizeazaStareAutentificare(user) {
 function actualizeazaStareDelogata() {
 
     authStateVersion++;
+    utilizatorAutentificatCurentId = null;
+    curataParoleAuth();
 
     const status = document.getElementById("authStatus");
     const logoutButton = document.getElementById("logoutButton");
@@ -577,6 +592,10 @@ async function afiseazaAdmin(user) {
         user.email;
 
 
+    if (!estePaginaAdmin) {
+        return;
+    }
+
     incarcaListaPDF();
     incarcaAutoriAdmin();
     incarcaOpereAdmin();
@@ -587,7 +606,7 @@ async function afiseazaAdmin(user) {
     if (typeof incarcaContAdmin === "function") incarcaContAdmin();
     if (typeof incarcaRevistaAdmin === "function") incarcaRevistaAdmin();
     if (typeof incarcaNumereRevistaAdmin === "function") incarcaNumereRevistaAdmin();
-    if (estePaginaAdmin && typeof initializeazaEditoareEducationale === "function") initializeazaEditoareEducationale();
+    if (typeof initializeazaEditoareEducationale === "function") initializeazaEditoareEducationale();
 
 }
 
@@ -614,7 +633,7 @@ async function logoutUtilizator() {
         }
 
 
-        document.getElementById("adminPanel").classList.add("ascuns");
+        document.getElementById("adminPanel")?.classList.add("ascuns");
         actualizeazaStareDelogata();
 
         if (estePaginaAdmin) {
@@ -694,7 +713,11 @@ const CHEIE_ULTIMA_ACTIVITATE = "romana_ultima_activitate";
 const LIMITA_ABSENTA_MS = 10 * 60 * 1000; // 10 minute
 
 function noteazaActivitate() {
-    localStorage.setItem(CHEIE_ULTIMA_ACTIVITATE, Date.now().toString());
+    try {
+        localStorage.setItem(CHEIE_ULTIMA_ACTIVITATE, Date.now().toString());
+    } catch (error) {
+        console.warn("Nu am putut salva timestamp-ul de activitate.", error);
+    }
 }
 
 const callbackAuthInitial = citesteParametriCallbackAuth();
@@ -724,29 +747,52 @@ function afiseazaEroareCallbackAuth(callback) {
 }
 
 function aExpiratAbsenta() {
-    const ultima = Number(localStorage.getItem(CHEIE_ULTIMA_ACTIVITATE));
-    if (!ultima) return false;
-    return (Date.now() - ultima) > LIMITA_ABSENTA_MS;
+    try {
+        const ultima = Number(localStorage.getItem(CHEIE_ULTIMA_ACTIVITATE));
+        if (!ultima) return false;
+        return (Date.now() - ultima) > LIMITA_ABSENTA_MS;
+    } catch {
+        return false;
+    }
 }
+
+let delogareAbsentaInCurs = null;
 
 // Verifică dacă utilizatorul a lipsit de pe site peste limita permisă
 // (tab închis/ascuns sau pagină nouă) și, dacă da, îl deloghează.
 async function verificaAbsentaSiDelogheaza() {
 
+    if (delogareAbsentaInCurs) {
+        return await delogareAbsentaInCurs;
+    }
+
     const trebuieDelogat = aExpiratAbsenta();
-    noteazaActivitate();
 
     if (!trebuieDelogat) {
+        noteazaActivitate();
         return false;
     }
 
-    const { data } = await supabaseClient.auth.getSession();
+    delogareAbsentaInCurs = (async () => {
+        try {
+            const { data } = await supabaseClient.auth.getSession();
 
-    if (data && data.session) {
-        await supabaseClient.auth.signOut();
-    }
+            if (data && data.session) {
+                const { error } = await supabaseClient.auth.signOut();
+                if (error) throw error;
+            }
 
-    return trebuieDelogat;
+            noteazaActivitate();
+            return true;
+        } catch (error) {
+            console.error("Eroare auto-delogare după absență:", error);
+            return false;
+        } finally {
+            delogareAbsentaInCurs = null;
+        }
+    })();
+
+    return await delogareAbsentaInCurs;
 
 }
 
@@ -760,8 +806,14 @@ document.addEventListener("visibilitychange", function () {
 
 });
 
-window.addEventListener("beforeunload", noteazaActivitate);
-window.addEventListener("pagehide", noteazaActivitate);
+function noteazaActivitateDacaVizibil() {
+    if (document.visibilityState === "visible") {
+        noteazaActivitate();
+    }
+}
+
+window.addEventListener("beforeunload", noteazaActivitateDacaVizibil);
+window.addEventListener("pagehide", noteazaActivitateDacaVizibil);
 window.addEventListener("focus", verificaAbsentaSiDelogheaza);
 
 // Reîmprospătează timestamp-ul doar cât tab-ul e efectiv vizibil,
@@ -854,7 +906,19 @@ supabaseClient.auth.onAuthStateChange(
 
         if (session) {
 
-            noteazaActivitate();
+            const absentaExpirata = !callbackAuthInitial.esteCallback && aExpiratAbsenta();
+            if (delogareAbsentaInCurs || (absentaExpirata && (event === "INITIAL_SESSION" || event === "TOKEN_REFRESHED" || document.visibilityState === "hidden"))) {
+                verificaAbsentaSiDelogheaza();
+                return;
+            }
+
+            if (document.visibilityState === "visible") {
+                noteazaActivitate();
+            }
+
+            if (event === "TOKEN_REFRESHED" && utilizatorAutentificatCurentId === session.user.id) {
+                return;
+            }
 
             actualizeazaStareAutentificare(session.user);
 
@@ -919,10 +983,18 @@ document.addEventListener(
             )
         ) {
 
-            if (event.target?.tagName === "BUTTON" || event.target?.tagName === "SELECT") return;
+            const tag = event.target?.tagName;
+            if (tag === "BUTTON" || tag === "A" || tag === "SELECT") {
+                return;
+            }
             event.preventDefault?.();
-            if (!document.getElementById("registerForm")?.classList.contains("ascuns")) inregistreazaUtilizator();
-            else loginAdmin();
+
+            const registerForm = document.getElementById("registerForm");
+            if (registerForm && !registerForm.classList.contains("ascuns")) {
+                inregistreazaUtilizator();
+            } else {
+                loginAdmin();
+            }
 
         }
 

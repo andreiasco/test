@@ -2,7 +2,10 @@
 // ADAUGĂ OPERĂ
 // ======================================================
 
+let adaugaOperaInCurs = false;
+
 async function adaugaOpera() {
+    if (adaugaOperaInCurs) return;
 
     const autorId =
         document
@@ -160,6 +163,8 @@ async function adaugaOpera() {
 
     const fisiereIncarcate = [];
     const imaginiIncarcate = [];
+    let operaSalvata = false;
+    adaugaOperaInCurs = true;
 
 
     try {
@@ -250,10 +255,20 @@ async function adaugaOpera() {
         status.style.color =
             "var(--ink-soft)";
 
-        const continutRezumat = rezumat ? await extrageTextDinFisierPDF(rezumat) : "";
-        const continutAnalizaLiterara = analizaLiterara ? await extrageTextDinFisierPDF(analizaLiterara) : "";
-        const continutValoriMorale = valoriMorale ? await extrageTextDinFisierPDF(valoriMorale) : "";
-        const continutCaracterizare = caracterizare ? await extrageTextDinFisierPDF(caracterizare) : "";
+        const extragePdfSigur = async (fisier, eticheta) => {
+            if (!fisier) return "";
+            try {
+                return await extrageTextDinFisierPDF(fisier);
+            } catch (e) {
+                console.warn(`PDF-ul (${eticheta}) nu a putut fi indexat pentru AI:`, e);
+                return "";
+            }
+        };
+
+        const continutRezumat = await extragePdfSigur(rezumat, "rezumat");
+        const continutAnalizaLiterara = await extragePdfSigur(analizaLiterara, "analiză literară");
+        const continutValoriMorale = await extragePdfSigur(valoriMorale, "valori morale");
+        const continutCaracterizare = await extragePdfSigur(caracterizare, "caracterizare");
         let continutRezumatWord = "";
         let continutPersonajeInstagram = "";
         try {
@@ -473,6 +488,8 @@ async function adaugaOpera() {
 
         }
 
+        operaSalvata = true;
+
         if (typeof inregistreazaActiuneAdmin === "function") {
             inregistreazaActiuneAdmin("Operă creată", "opera", titlu);
         }
@@ -489,17 +506,21 @@ async function adaugaOpera() {
 
         for (const doc of documentePentruAI) {
             if (!doc.file || !doc.text) continue;
-            await salveazaDocumentAI({
-                sourceKey: `opera:${operaIdNou}:${doc.key}`,
-                sourceType: "opera",
-                sourceId: operaIdNou,
-                title: `${titlu} — ${doc.category}`,
-                category: doc.category,
-                file: doc.file,
-                storageRef: doc.ref,
-                text: doc.text,
-                metadata: { opera_titlu: titlu, autor_id: Number(autorId) }
-            });
+            try {
+                await salveazaDocumentAI({
+                    sourceKey: `opera:${operaIdNou}:${doc.key}`,
+                    sourceType: "opera",
+                    sourceId: operaIdNou,
+                    title: `${titlu} — ${doc.category}`,
+                    category: doc.category,
+                    file: doc.file,
+                    storageRef: doc.ref,
+                    text: doc.text,
+                    metadata: { opera_titlu: titlu, autor_id: Number(autorId) }
+                });
+            } catch (aiError) {
+                console.warn("Opera a fost salvată, dar un document AI nu a putut fi indexat:", aiError);
+            }
         }
 
 
@@ -539,6 +560,7 @@ async function adaugaOpera() {
 
 
         if (
+            !operaSalvata &&
             fisiereIncarcate.length > 0
         ) {
 
@@ -551,7 +573,7 @@ async function adaugaOpera() {
 
         }
 
-        if (imaginiIncarcate.length > 0) {
+        if (!operaSalvata && imaginiIncarcate.length > 0) {
 
             await supabaseClient
                 .storage
@@ -568,6 +590,8 @@ async function adaugaOpera() {
         status.style.color =
             "var(--admin-error, #c62828)";
 
+    } finally {
+        adaugaOperaInCurs = false;
     }
 }
 
@@ -605,6 +629,11 @@ function obtineCalePDF(valoare) {
             )
         );
 
+    }
+
+
+    if (valoare.startsWith("storage://")) {
+        return null;
     }
 
 
