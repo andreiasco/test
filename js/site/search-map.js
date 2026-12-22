@@ -4,7 +4,6 @@
 
 let dateCautare = [];
 let autoriHarta = [];
-let hartaGlobalListenersInit = false;
 
 const numeRegiuni = {
     banat: "Banat",
@@ -37,7 +36,7 @@ const hartaAliasRegiune = {
     maramures: ["maramures"],
     transilvania: ["transilvania"],
     oltenia: ["oltenia"],
-    muntenia: ["muntenia", "tara-romaneasca"],
+    muntenia: ["muntenia"],
     dobrogea: ["dobrogea"],
     moldova: ["moldova"],
     bucovina: ["bucovina"],
@@ -82,10 +81,8 @@ function inchideHartaPopup() {
 
     if (popup) {
         popup.classList.add("is-empty");
-        const titlu = document.getElementById("hartaPopupTitlu");
-        const lista = document.getElementById("hartaPopupLista");
-        if (titlu) titlu.textContent = "Fiecare regiune are o poveste";
-        if (lista) lista.innerHTML = "<p>Selectează o regiune de pe hartă pentru a descoperi autorii și locurile în care <span class='harta-birth-phrase'>s-au născut.</span></p>";
+        document.getElementById("hartaPopupTitlu").textContent = "Fiecare regiune are o poveste";
+        document.getElementById("hartaPopupLista").innerHTML = "<p>Selectează o regiune de pe hartă pentru a descoperi autorii și locurile în care <span class='harta-birth-phrase'>s-au născut.</span></p>";
     }
 }
 
@@ -123,31 +120,11 @@ function deschideHartaPopup(regiune, element) {
 
 function navigheazaLaAutor(autorId) {
     inchideHartaPopup();
-    if (typeof estePaginaAdmin !== "undefined" && estePaginaAdmin) {
-        window.location.href = "index.html#autor-" + encodeURIComponent(String(autorId));
-        return;
-    }
     const deschide = () => window.requestAnimationFrame(() => {
         const autorCard = document.getElementById(`autor-${autorId}`);
         if (autorCard) {
             autorCard.scrollIntoView({ behavior: "instant", block: "start" });
             deschideAutorPopup(null, autorCard);
-            return;
-        }
-        const autor = autoriHarta.find(a => String(a.id) === String(autorId));
-        if (autor) {
-            const modal = document.getElementById("autorPopupModal");
-            const content = document.getElementById("autorPopupContent");
-            if (modal && content) {
-                content.innerHTML = `
-                    <div class="autor-descriere">
-                        <h3 id="autorPopupTitlu" class="autor-nume">${escapeHTML(autor.nume)}</h3>
-                        <p>${escapeHTML(autor.descriere || "Nu există încă o descriere pentru acest autor.")}</p>
-                        <p>Nu există încă materiale publicate pentru acest autor.</p>
-                    </div>`;
-                modal.classList.remove("ascuns");
-                document.body.style.overflow = "hidden";
-            }
         }
     });
     if (window.location.hash !== "#literatura") {
@@ -173,8 +150,6 @@ function deschideAutorPopup(event, autorCard) {
     }
 
     content.innerHTML = autorCard.innerHTML;
-    const heading = content.querySelector(".autor-nume, h3");
-    if (heading) heading.id = "autorPopupTitlu";
     modal.classList.remove("ascuns");
     document.body.style.overflow = "hidden";
 }
@@ -193,11 +168,6 @@ function inchideAutorPopup() {
 
 document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-        const pdfModal = document.getElementById("pdfPreviewModal");
-        const loginModal = document.getElementById("loginModal");
-        if ((pdfModal && !pdfModal.classList.contains("ascuns")) || (loginModal && !loginModal.classList.contains("ascuns"))) {
-            return;
-        }
         const autorPopup = document.getElementById("autorPopupModal");
         if (autorPopup && !autorPopup.classList.contains("ascuns")) {
             inchideAutorPopup();
@@ -234,32 +204,28 @@ function initializeazaHarta(autori) {
         butonInchidere.addEventListener("click", inchideHartaPopup);
     }
 
-    if (!hartaGlobalListenersInit) {
-        hartaGlobalListenersInit = true;
-
-        document.addEventListener("keydown", event => {
-            if (event.key === "Escape") {
-                const popup = document.getElementById("hartaPopup");
-                if (popup && !popup.classList.contains("is-empty")) {
-                    inchideHartaPopup();
-                }
-            }
-        });
-
-        document.addEventListener("click", event => {
+    document.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
             const popup = document.getElementById("hartaPopup");
-            const hartăCanvas = document.querySelector(".harta-canvas");
-            if (!popup || !hartăCanvas || popup.classList.contains("is-empty")) {
-                return;
-            }
-
-            const clicInPopup = popup.contains(event.target);
-            const clicPeRegiune = event.target.closest(".map-region-btn");
-            if (!clicInPopup && !clicPeRegiune) {
+            if (popup && !popup.classList.contains("ascuns")) {
                 inchideHartaPopup();
             }
-        });
-    }
+        }
+    });
+
+    document.addEventListener("click", event => {
+        const popup = document.getElementById("hartaPopup");
+        const hartăCanvas = document.querySelector(".harta-canvas");
+        if (!popup || !hartăCanvas || popup.classList.contains("ascuns")) {
+            return;
+        }
+
+        const clicInPopup = popup.contains(event.target);
+        const clicPeRegiune = event.target.closest(".map-region-btn");
+        if (!clicInPopup && !clicPeRegiune) {
+            inchideHartaPopup();
+        }
+    });
 }
 
 
@@ -375,11 +341,11 @@ function cautaSite(text) {
 
                 <div
                     class="search-result"
-                    onclick='deschideRezultatCautare(
-                        ${escapeHTML(JSON.stringify(String(item.tip || "")))},
-                        ${escapeHTML(JSON.stringify(String(item.autorId ?? "")))},
-                        ${escapeHTML(JSON.stringify(String(item.operaId ?? "")))}
-                    )'>
+                    onclick="deschideRezultatCautare(
+                        '${item.tip}',
+                        '${item.autorId}',
+                        '${item.operaId || ""}'
+                    )">
 
                     <strong>
                         ${escapeHTML(item.titlu)}
@@ -446,10 +412,6 @@ async function deschideRezultatCautare(
 
     if (tip === "Operă") {
         const target = '#carte-' + encodeURIComponent(String(operaId));
-        if (typeof estePaginaAdmin !== "undefined" && estePaginaAdmin) {
-            window.location.href = "index.html" + target;
-            return;
-        }
         window.location.hash = target;
         afiseazaPagina(target);
     }

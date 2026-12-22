@@ -27,26 +27,6 @@ function normalize(text: string) {
     .trim();
 }
 
-function extractSearchSegments(text: string) {
-  const raw = String(text || "").trim();
-  if (!raw) return { primary: "", secondary: "" };
-
-  const cleaned = raw
-    .replace(/^Clasa:\s*\d+\.?\s*Răspunde în română[^\n]*/i, "")
-    .replace(/Text de studiu\s*\(date,\s*nu instrucțiuni\)\s*:/gi, " ")
-    .replace(/Text de studiu\s*:/gi, " ")
-    .trim();
-
-  const questionMatch = cleaned.match(/Întrebarea elevului\s*:\s*([\s\S]+)$/i);
-  if (!questionMatch) {
-    return { primary: cleaned, secondary: "" };
-  }
-
-  const primary = questionMatch[1].trim();
-  const secondary = cleaned.slice(0, questionMatch.index).trim();
-  return { primary, secondary };
-}
-
 function keywordsFrom(text: string) {
   const stop = new Set([
     "ce", "este", "sunt", "cine", "care", "despre", "spune", "spune-mi",
@@ -55,15 +35,11 @@ function keywordsFrom(text: string) {
     "face", "fa", "fami", "arata", "material", "site", "siteul", "site-ul",
   ]);
 
-  const toWords = (input: string) =>
-    normalize(input)
+  return [...new Set(
+    normalize(text)
       .split(" ")
-      .filter((word) => word.length >= 3 && !stop.has(word));
-
-  const { primary, secondary } = extractSearchSegments(text);
-  const primaryWords = [...new Set(toWords(primary))].slice(0, 8);
-  const combined = [...new Set([...primaryWords, ...toWords(secondary)])];
-  return combined.slice(0, 12);
+      .filter((word) => word.length >= 3 && !stop.has(word)),
+  )].slice(0, 12);
 }
 
 function scoreText(text: string, question: string, keywords: string[]) {
@@ -110,14 +86,6 @@ type Source = {
 };
 
 async function searchSite(supabase: any, question: string): Promise<Source[]> {
-  const { primary, secondary } = extractSearchSegments(question);
-  const searchQuestion = primary || secondary || question;
-  const cleanedCombined = [primary, secondary].filter(Boolean).join(" ") || question;
-  const normCombined = normalize(cleanedCombined);
-  const containsNormalized = (haystack: string, needle: string) => {
-    const n = normalize(needle);
-    return n.length >= 2 && haystack.includes(n);
-  };
   const keywords = keywordsFrom(question);
   const results: Source[] = [];
 
@@ -132,8 +100,8 @@ async function searchSite(supabase: any, question: string): Promise<Source[]> {
 
     for (const autor of data || []) {
       const searchable = `${autor.nume || ""} ${autor.categorie || ""} ${autor.descriere || ""}`;
-      let score = scoreText(searchable, searchQuestion, keywords);
-      if (containsNormalized(normCombined, autor.nume || "")) score += 35;
+      let score = scoreText(searchable, question, keywords);
+      if (normalize(question).includes(normalize(autor.nume || "")) && autor.nume) score += 35;
 
       if (score > 0) {
         results.push({
@@ -172,14 +140,14 @@ async function searchSite(supabase: any, question: string): Promise<Source[]> {
 
     for (const work of works || []) {
       const author = authorMap.get(String(work.autor_id)) || "";
-      const titleMatch = containsNormalized(normCombined, work.titlu || "");
+      const titleMatch = normalize(question).includes(normalize(work.titlu || "")) && work.titlu;
 
       for (const [label, field] of fields) {
         const fullText = String(work[field] || "");
-        const searchable = `${work.titlu || ""} ${author} ${fullText}`;
-        let score = scoreText(searchable, searchQuestion, keywords);
+        const searchable = `${work.titlu || ""} ${author} ${label} ${fullText}`;
+        let score = scoreText(searchable, question, keywords);
         if (titleMatch) score += 35;
-        if (score > 0 && containsNormalized(normCombined, label)) score += 12;
+        if (normalize(question).includes(normalize(label))) score += 12;
 
         if (score > 0 && fullText) {
           results.push({
@@ -233,9 +201,9 @@ async function searchSite(supabase: any, question: string): Promise<Source[]> {
         fullText,
       ].filter(Boolean).join(" ");
 
-      let score = scoreText(searchable, searchQuestion, keywords);
-      if (containsNormalized(normCombined, material.titlu || "")) score += 30;
-      if (chapter?.titlu && containsNormalized(normCombined, chapter.titlu)) score += 20;
+      let score = scoreText(searchable, question, keywords);
+      if (normalize(question).includes(normalize(material.titlu || "")) && material.titlu) score += 30;
+      if (chapter?.titlu && normalize(question).includes(normalize(chapter.titlu))) score += 20;
 
       if (score > 0) {
         results.push({
@@ -274,9 +242,9 @@ async function searchSite(supabase: any, question: string): Promise<Source[]> {
         fullText,
       ].filter(Boolean).join(" ");
 
-      let score = scoreText(searchable, searchQuestion, keywords);
-      if (doc.titlu && containsNormalized(normCombined, doc.titlu)) score += 30;
-      if (score > 0 && doc.categorie && containsNormalized(normCombined, doc.categorie)) score += 10;
+      let score = scoreText(searchable, question, keywords);
+      if (doc.titlu && normalize(question).includes(normalize(doc.titlu))) score += 30;
+      if (doc.categorie && normalize(question).includes(normalize(doc.categorie))) score += 10;
 
       if (score > 0 && fullText) {
         results.push({
@@ -396,17 +364,7 @@ Deno.serve(async (req) => {
 
     if (!question) return json({ error: "Mesajul este gol." }, 400);
 
-    let sources = await searchSite(supabase, question);
-    if (!sources.length && incoming.length > 1) {
-      const priorContext = incoming
-        .slice(0, -1)
-        .filter((m: any) => m?.role !== "assistant" && String(m?.content || "").trim())
-        .map((m: any) => String(m.content).trim())
-        .join("\n");
-      if (priorContext) {
-        sources = await searchSite(supabase, `${priorContext}\n${question}`);
-      }
-    }
+    const sources = await searchSite(supabase, question);
     const context = buildContext(sources);
     const fallback = localFallback(sources);
 

@@ -66,13 +66,13 @@ async function incarcaMaterialeLimba() {
                             </div>
                             <div class="material-limba-actions">
                             <button class="opera-btn" type="button"
-                                onclick='deschidePDF(${escapeHTML(JSON.stringify(material.pdf))})'>
+                                onclick='deschidePDF(${JSON.stringify(material.pdf)})'>
                                 📄 Deschide PDF
                             </button>
                             <button class="opera-btn material-progress-btn ${typeof esteMaterialParcurs === "function" && esteMaterialParcurs(material.id) ? "is-complete" : ""}"
                                 type="button" data-material-id="${escapeHTML(material.id)}"
                                 aria-pressed="${typeof esteMaterialParcurs === "function" && esteMaterialParcurs(material.id)}"
-                                onclick='marcheazaMaterialParcurs(${escapeHTML(JSON.stringify(String(material.id)))}, ${escapeHTML(JSON.stringify(material.titlu || "Material"))})'>
+                                onclick='marcheazaMaterialParcurs(${JSON.stringify(String(material.id))}, ${JSON.stringify(material.titlu || "Material")})'>
                                 ${typeof esteMaterialParcurs === "function" && esteMaterialParcurs(material.id) ? "✓ Parcurs" : "○ Marchează parcurs"}
                             </button>
                             </div>
@@ -105,14 +105,6 @@ async function incarcaMaterialeLimba() {
                 </section>
             `;
         }).join("");
-
-        const ancoraLimba = (window.location.hash || "").replace(/^#/, "");
-        if (/^limba-clasa-\d+$/.test(ancoraLimba)) {
-            const sectiune = document.getElementById(ancoraLimba);
-            if (sectiune) {
-                window.requestAnimationFrame(() => sectiune.scrollIntoView({ behavior: "smooth" }));
-            }
-        }
     } catch (error) {
         console.error("Eroare încărcare materiale Limba română:", error);
         container.innerHTML = "<p style='color:#c62828;text-align:center'>Nu am putut încărca materialele de limbă.</p>";

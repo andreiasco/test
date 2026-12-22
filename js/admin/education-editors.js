@@ -42,8 +42,7 @@ async function incarcaEditorEducational(key) {
         educationAdminData.set(key, data || []);
         setup.textContent = ''; randareListaEditorEducational(key);
     } catch (error) {
-        const editingId = educationForm(key)?.elements?.namedItem('id')?.value;
-        if (!editingId) educationAdminData.delete(key);
+        educationAdminData.delete(key);
         setup.textContent = 'Colecția nu poate fi încărcată. Pentru prima utilizare rulează ' + (collection.setupSql || 'supabase/education-resources.sql') + ' în SQL Editor, apoi reîmprospătează.';
         document.querySelector(`[data-education-admin-list="${key}"]`).textContent = 'Lista nu este disponibilă momentan.';
         console.error(error);
@@ -89,8 +88,7 @@ function colecteazaResursaEducationala(collection, form, previous) {
     });
     if (collection.key === 'creatii-elevi' && !payload.author_credit) throw new Error('Completează autorul sau pseudonimul creației.');
     const file = field('file').files[0];
-    const nameParts = file ? file.name.split('.') : [];
-    const extension = nameParts.length > 1 ? nameParts.pop().toLowerCase() : '';
+    const extension = file?.name.split('.').pop().toLowerCase();
     if (file && (file.size > 20 * 1024 * 1024 || !['pdf','doc','docx','xls','xlsx','ppt','pptx','png','jpg','jpeg','webp'].includes(extension))) throw new Error('Alege un format acceptat, de cel mult 20 MB.');
     if (collection.key === 'manuale-digitale') {
         if (!educationGrades(collection).map(String).includes(payload.grade)) throw new Error('Alege clasa manualului.');
@@ -169,8 +167,7 @@ function initializeazaEditoareEducationale(loadVisible = true) {
     });
     if (loadVisible) {
         const active = document.querySelector('.admin-object-page.is-active');
-        const page = active?.dataset.adminPage || '';
-        const key = page === 'revista' ? 'creatii-elevi' : page.replace(/^resurse-/, '');
+        const key = active?.dataset.adminPage?.replace(/^resurse-/, '');
         if (educationCollection(key)) incarcaEditorEducational(key);
     }
 }

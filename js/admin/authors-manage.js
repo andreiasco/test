@@ -75,7 +75,7 @@ async function incarcaAutoriAdmin() {
 
                     <label for="autorLocNastereEdit-${autor.id}">Locul nașterii</label>
                     <select id="autorLocNastereEdit-${autor.id}"
-                        onchange="document.getElementById('autorLocNastereOtherEdit-${autor.id}')?.classList.toggle('ascuns', this.value !== 'other')">
+                        onchange="this.nextElementSibling.classList.toggle('ascuns', this.value !== 'other')">
                         <option value="">Neselectat</option>
                         <option value="banat" ${autor.locul_nasterii === "banat" ? "selected" : ""}>Banat</option>
                         <option value="crisana" ${autor.locul_nasterii === "crisana" ? "selected" : ""}>Crișana</option>
@@ -143,12 +143,6 @@ async function incarcaAutoriAdmin() {
 }
 
 async function actualizeazaLocNastereAutor(autorId) {
-    const user = await utilizatorAutentificat();
-    if (!user) {
-        alert("Trebuie să fii autentificat ca administrator.");
-        return;
-    }
-
     const select = document.getElementById(`autorLocNastereEdit-${autorId}`);
     const other = document.getElementById(`autorLocNastereOtherEdit-${autorId}`);
     const locatie = select.value === "other" ? other.value.trim() : select.value;
@@ -173,12 +167,6 @@ async function actualizeazaLocNastereAutor(autorId) {
 }
 
 async function actualizeazaLocalitatNastereAutor(autorId) {
-    const user = await utilizatorAutentificat();
-    if (!user) {
-        alert("Trebuie să fii autentificat ca administrator.");
-        return;
-    }
-
     const input = document.getElementById(`autorLocalitatNastereEdit-${autorId}`);
     const localitate = input.value.trim();
 

@@ -16,42 +16,22 @@
         if (engine) return;
         if (loading) throw new Error('Modelul se încarcă deja. Așteaptă finalizarea.');
         const ticket = generation;
-        const initTask = (async () => {
-            if (!window.isSecureContext || !navigator.gpu) throw new Error('AI-ul local necesită un browser cu WebGPU, pe HTTPS. Încearcă Chrome sau Edge actualizat, pe calculator.');
-            const adapter = await navigator.gpu.requestAdapter();
-            if (ticket !== generation) throw new Error('Activare oprită.');
-            if (!adapter || !adapter.features.has('shader-f16')) throw new Error('Placa grafică nu are suportul necesar pentru acest model AI. Poți folosi în continuare materialele și quiz-urile site-ului.');
-            progress('Se pregătește modelul. Prima descărcare poate dura câteva minute…');
-            const lib = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.85/lib/index.js');
-            if (ticket !== generation) throw new Error('Activare oprită.');
-            worker = new Worker(new URL('worker.js', root), { type: 'module' });
-            const workerFailed = new Promise((_, reject) => {
-                worker.onerror = () => reject(new Error('Worker-ul AI local nu a putut fi încărcat.'));
-                worker.onmessageerror = () => reject(new Error('Eroare de comunicare cu worker-ul AI local.'));
-            });
-            workerFailed.catch(() => {});
-            const loaded = await Promise.race([
-                lib.CreateWebWorkerMLCEngine(worker, 'Qwen3-4B-q4f16_1-MLC', {
-                    initProgressCallback: p => { if (ticket === generation) progress(`Încărcare AI: ${Math.round((p.progress || 0) * 100)}%`); }
-                }, { context_window_size: 4096 }),
-                workerFailed
-            ]);
-            if (ticket !== generation) throw new Error('Activare oprită.');
-            const onRuntimeCrash = () => {
-                if (ticket !== generation) return;
-                const fail = cancelCompletion;
-                cancelCompletion = null;
-                fail?.(new Error('Worker-ul AI local s-a oprit neașteptat. Reactivează AI-ul local.'));
-                stop();
-            };
-            worker.onerror = onRuntimeCrash;
-            worker.onmessageerror = onRuntimeCrash;
-            engine = loaded;
-            progress('AI local activ. Poți începe.');
-        })();
-        initTask.catch(() => {});
         loading = Promise.race([
-            initTask,
+            (async () => {
+                if (!window.isSecureContext || !navigator.gpu) throw new Error('AI-ul local necesită un browser cu WebGPU, pe HTTPS. Încearcă Chrome sau Edge actualizat, pe calculator.');
+                const adapter = await navigator.gpu.requestAdapter();
+                if (!adapter || !adapter.features.has('shader-f16')) throw new Error('Placa grafică nu are suportul necesar pentru acest model AI. Poți folosi în continuare materialele și quiz-urile site-ului.');
+                progress('Se pregătește modelul. Prima descărcare poate dura câteva minute…');
+                const lib = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.85/lib/index.js');
+                if (ticket !== generation) throw new Error('Activare oprită.');
+                worker = new Worker(new URL('worker.js', root), { type: 'module' });
+                const loaded = await lib.CreateWebWorkerMLCEngine(worker, 'Qwen3-4B-q4f16_1-MLC', {
+                    initProgressCallback: p => progress(`Încărcare AI: ${Math.round((p.progress || 0) * 100)}%`)
+                }, { context_window_size: 4096 });
+                if (ticket !== generation) throw new Error('Activare oprită.');
+                engine = loaded;
+                progress('AI local activ. Poți începe.');
+            })(),
             new Promise((_, reject) => { cancelLoad = reject; })
         ]);
         try { await loading; }
@@ -70,14 +50,9 @@
                 extra_body: { enable_thinking: false },
                 ...(json ? { response_format: { type: 'json_object' } } : {})
             });
-            completion.catch(() => {});
             const response = await Promise.race([completion, new Promise((_, reject) => {
                 cancelCompletion = reject;
-                timer = setTimeout(() => {
-                    cancelCompletion = null;
-                    reject(new Error('Generarea a durat prea mult. Reactivează AI-ul și încearcă o cerere mai scurtă.'));
-                    stop();
-                }, 180000);
+                timer = setTimeout(() => { stop(); reject(new Error('Generarea a durat prea mult. Reactivează AI-ul și încearcă o cerere mai scurtă.')); }, 180000);
             })]);
             if (ticket !== generation) throw new Error('Generarea a fost oprită.');
             const choice = response.choices?.[0];

@@ -1,10 +1,7 @@
 // ADAUGĂ AUTOR + IMAGINE
 // ======================================================
 
-let adaugaAutorInCurs = false;
-
 async function adaugaAutor() {
-    if (adaugaAutorInCurs) return;
 
     const initiale =
         document
@@ -135,8 +132,6 @@ async function adaugaAutor() {
 
     }
 
-
-    adaugaAutorInCurs = true;
 
     try {
 
@@ -328,8 +323,6 @@ async function adaugaAutor() {
         status.style.color =
             "var(--admin-error, #c62828)";
 
-    } finally {
-        adaugaAutorInCurs = false;
     }
 }
 

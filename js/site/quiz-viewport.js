@@ -6,7 +6,7 @@ window.QuizViewport = (() => {
     };
     const visible = element => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
     function otherOverlay(player) {
-        return [...document.querySelectorAll('#aiAssistant,#loginModal,[aria-modal="true"],[role="dialog"]')]
+        return [...document.querySelectorAll('#aiAssistant,[aria-modal="true"],[role="dialog"]')]
             .some(element => element !== player && !element.contains(player) && !player.contains(element) && visible(element));
     }
     function onKeyDown(event) {
@@ -20,7 +20,7 @@ window.QuizViewport = (() => {
             .filter(element => !element.disabled && element.getAttribute('aria-disabled') !== 'true' && visible(element));
         if (!items.length) { event.preventDefault(); player.focus({ preventScroll: true }); return; }
         const first = items[0], last = items[items.length - 1], active = document.activeElement;
-        if (active === player || !player.contains(active) || event.shiftKey && active === first || !event.shiftKey && active === last) {
+        if (!player.contains(active) || event.shiftKey && active === first || !event.shiftKey && active === last) {
             event.preventDefault(); (event.shiftKey ? last : first).focus({ preventScroll: true });
         }
     }
