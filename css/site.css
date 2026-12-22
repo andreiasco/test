@@ -10,7 +10,7 @@
 @import url("components/quiz.css?v=interactive-only-1");
 @import url("components/hangman.css");
 @import url("components/adventure-map.css");
-@import url("components/login.css");
+@import url("components/login.css?v=school-signup-1");
 @import url("components/profile.css");
 @import url("pages/admin-panel.css");
 @import url("components/footer.css");

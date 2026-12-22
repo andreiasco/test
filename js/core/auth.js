@@ -230,7 +230,46 @@ async function loginUtilizator() {
     }
 }
 
+function actualizeazaCampuriInscriere() {
+    const profesor = document.getElementById("registerRole")?.value === "profesor";
+    const elevFields = document.getElementById("registerStudentFields");
+    const profesorFields = document.getElementById("registerTeacherFields");
+    if (elevFields) elevFields.hidden = profesor;
+    if (profesorFields) profesorFields.hidden = !profesor;
+    const clasa = document.getElementById("registerClass");
+    const materie = document.getElementById("registerSubject");
+    if (clasa) { clasa.disabled = profesor; clasa.required = !profesor; }
+    if (materie) { materie.disabled = !profesor; materie.required = profesor; }
+}
+
+let inregistrareInCurs = false;
+function mesajEroareInscriere(error) {
+    const code = error?.code || "";
+    const messages = {
+        over_email_send_rate_limit: "Limita de emailuri de confirmare a fost atinsă. Așteaptă înainte să încerci din nou; dacă problema persistă, administratorul trebuie să verifice serviciul de email Supabase.",
+        over_request_rate_limit: "Prea multe încercări într-un timp scurt. Așteaptă câteva minute și încearcă din nou.",
+        email_address_invalid: "Adresa de email nu este validă. Verifică adresa introdusă.",
+        email_address_not_authorized: "Serviciul de email nu permite trimiterea confirmării către această adresă. Administratorul trebuie să configureze un serviciu SMTP în Supabase.",
+        user_already_exists: "Există deja un cont cu această adresă. Încearcă autentificarea sau resetarea parolei.",
+        email_exists: "Există deja un cont cu această adresă. Încearcă autentificarea sau resetarea parolei.",
+        signup_disabled: "Crearea conturilor este dezactivată momentan. Contactează administratorul.",
+        email_provider_disabled: "Înregistrarea prin email nu este activată în Supabase. Contactează administratorul.",
+        weak_password: "Parola nu îndeplinește cerințele serviciului. Alege o parolă mai puternică, de minimum 12 caractere.",
+        captcha_failed: "Verificarea CAPTCHA a eșuat. Administratorul trebuie să verifice integrarea formularului.",
+        hook_timeout: "Serviciul de creare a contului nu a răspuns la timp. Încearcă din nou mai târziu."
+    };
+    if (messages[code]) return messages[code];
+    const detail = String(error?.message || "");
+    if (/database error|saving new user/i.test(detail)) return "Contul nu a putut fi salvat în baza de date. Administratorul trebuie să verifice logurile Auth și triggerul de creare a profilului în Supabase.";
+    if (/sending confirmation email|smtp/i.test(detail)) return "Emailul de confirmare nu a putut fi trimis. Administratorul trebuie să verifice configurația SMTP în Supabase.";
+    if (error?.status === 429) return messages.over_request_rate_limit;
+    if (error?.name === "AuthRetryableFetchError" || error instanceof TypeError) return "Conexiunea cu serviciul de conturi a eșuat. Verifică internetul și încearcă din nou.";
+    const reference = /^[a-z0-9_]{1,60}$/i.test(code) ? " Cod eroare: " + code + "." : "";
+    return "Serviciul de conturi nu a putut finaliza înregistrarea. Încearcă din nou mai târziu." + reference;
+}
+
 async function inregistreazaUtilizator() {
+    if (inregistrareInCurs) return;
 
     const email = normalizeazaEmail(document.getElementById("registerEmail").value);
     const password = document.getElementById("registerPassword").value;
@@ -249,6 +288,25 @@ async function inregistreazaUtilizator() {
         return;
     }
 
+    const field = id => String(document.getElementById(id)?.value || "").trim();
+    const school_county = field("registerCounty");
+    const school_locality = field("registerLocality");
+    const school_name = field("registerSchool");
+    const student_class = role === "elev" ? field("registerClass") : null;
+    const teaching_subject = role === "profesor" ? field("registerSubject") : null;
+    const counties = typeof JUDETE_INSCRIERE !== "undefined" ? JUDETE_INSCRIERE : [];
+    if (!counties.includes(school_county) || !school_locality || school_locality.length > 100 ||
+        !school_name || school_name.length > 200 ||
+        (role === "elev" && (!student_class || student_class.length > 40)) ||
+        (role === "profesor" && (!teaching_subject || teaching_subject.length > 120))) {
+        mesaj.textContent = "Completează județul, localitatea, numele școlii și " + (role === "elev" ? "clasa." : "materia predată.");
+        mesaj.style.color = "#c62828";
+        return;
+    }
+
+    inregistrareInCurs = true;
+    const submitButton = document.getElementById("registerSubmit");
+    if (submitButton) submitButton.disabled = true;
     mesaj.textContent = "Se creează contul...";
     mesaj.style.color = "#7b2450";
 
@@ -261,7 +319,8 @@ async function inregistreazaUtilizator() {
                 // pagina detectează type=signup și redirecționează automat către index.html.
                 emailRedirectTo: obtineUrlSite("reset-password.html"),
                 data: {
-                    role
+                    role, school_county, school_locality, school_name,
+                    student_class, teaching_subject
                 }
             }
         });
@@ -281,8 +340,11 @@ async function inregistreazaUtilizator() {
         }
     } catch (error) {
         console.error("Register error:", error);
-        mesaj.textContent = "Nu am putut crea contul. Verifică datele și încearcă din nou.";
+        mesaj.textContent = mesajEroareInscriere(error);
         mesaj.style.color = "#c62828";
+    } finally {
+        inregistrareInCurs = false;
+        if (submitButton) submitButton.disabled = false;
     }
 }
 
@@ -922,9 +984,10 @@ document.addEventListener(
         ) {
 
             const tag = event.target?.tagName;
-            if (tag === "BUTTON" || tag === "A") {
+            if (tag === "BUTTON" || tag === "A" || tag === "SELECT") {
                 return;
             }
+            event.preventDefault?.();
 
             const registerForm = document.getElementById("registerForm");
             if (registerForm && !registerForm.classList.contains("ascuns")) {

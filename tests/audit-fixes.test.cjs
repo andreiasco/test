@@ -125,6 +125,11 @@ test('Enter key on Register tab calls inregistreazaUtilizator instead of loginUt
         ['registerEmail', makeEl('registerEmail', { value: 'elev@example.test' })],
         ['registerPassword', makeEl('registerPassword', { value: 'ParolaPuternica1' })],
         ['registerRole', makeEl('registerRole', { value: 'elev' })],
+        ['registerCounty', makeEl('registerCounty', { value: 'Timiș' })],
+        ['registerLocality', makeEl('registerLocality', { value: 'Timișoara' })],
+        ['registerSchool', makeEl('registerSchool', { value: 'Școala Nr. 1' })],
+        ['registerClass', makeEl('registerClass', { value: 'a VII-a B' })],
+        ['registerSubject', makeEl('registerSubject', { value: '' })],
         ['loginMesaj', makeEl('loginMesaj')]
     ]);
     let signUpCalls = 0, signInCalls = 0;
@@ -152,7 +157,9 @@ test('Enter key on Register tab calls inregistreazaUtilizator instead of loginUt
         }
     };
     sandbox.window = sandbox;
-    vm.runInContext(read('js/core/auth.js'), vm.createContext(sandbox));
+    const ctx = vm.createContext(sandbox);
+    vm.runInContext(read('js/layout/login-modal.js'), ctx);
+    vm.runInContext(read('js/core/auth.js'), ctx);
 
     for (const fn of listeners.keydown || []) {
         fn({ key: 'Enter', target: { tagName: 'INPUT' } });

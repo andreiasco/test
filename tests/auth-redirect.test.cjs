@@ -60,6 +60,13 @@ function loadAuth({ url = 'https://andreiasco.github.io/test/', oldActivity = fa
         ['registerEmail', makeEl('registerEmail', { value: 'nou@example.test' })],
         ['registerPassword', makeEl('registerPassword', { value: 'ParolaPuternica1' })],
         ['registerRole', makeEl('registerRole', { value: 'elev' })],
+        ['registerCounty', makeEl('registerCounty', {value:'Timiș'})],
+        ['registerLocality', makeEl('registerLocality', {value:'Timișoara'})],
+        ['registerSchool', makeEl('registerSchool', {value:'Școala Gimnazială Nr. 1'})],
+        ['registerClass', makeEl('registerClass', {value:'a VII-a B'})],
+        ['registerSubject', makeEl('registerSubject', {value:''})],
+        ['registerStudentFields', makeEl('registerStudentFields')],
+        ['registerTeacherFields', makeEl('registerTeacherFields')],
         ['loginMesaj', makeEl('loginMesaj')]
     ]);
 
@@ -146,6 +153,7 @@ function loadAuth({ url = 'https://andreiasco.github.io/test/', oldActivity = fa
     sandbox.window = sandbox;
 
     const context = vm.createContext(sandbox);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/layout/login-modal.js'), 'utf8'), context);
     vm.runInContext(fs.readFileSync(path.join(__dirname, '../js/core/auth.js'), 'utf8'), context);
     return { w: sandbox, calls, el: id => elements.get(id) };
 }
@@ -305,4 +313,50 @@ test('returning with an expired confirmation link error opens login modal and sh
     assert.match(f.el('loginMesaj').textContent, /expirat/i);
     assert.equal(f.w.location.hash, '');
     assert.deepEqual(f.calls.replaceState, ['/test/index.html']);
+});
+
+test('student signup saves trimmed school details and class without a teaching subject', async () => {
+    const f=loadAuth();f.el('registerSchool').value='  Școala Nr. 2  ';
+    await f.w.inregistreazaUtilizator();
+    const data=f.calls.signUp[0].options.data;
+    assert.equal(data.school_county,'Timiș');assert.equal(data.school_locality,'Timișoara');
+    assert.equal(data.school_name,'Școala Nr. 2');assert.equal(data.student_class,'a VII-a B');assert.equal(data.teaching_subject,null);
+});
+test('teacher signup requires and saves subject without submitting a stale student class', async () => {
+    const f=loadAuth();f.el('registerRole').value='profesor';f.w.actualizeazaCampuriInscriere();
+    assert.equal(f.el('registerClass').disabled,true);assert.equal(f.el('registerSubject').required,true);
+    assert.equal(f.el('registerStudentFields').hidden,true);assert.equal(f.el('registerTeacherFields').hidden,false);
+    await f.w.inregistreazaUtilizator();assert.equal(f.calls.signUp.length,0);
+    f.el('registerSubject').value='Matematică';await f.w.inregistreazaUtilizator();
+    assert.equal(f.calls.signUp[0].options.data.teaching_subject,'Matematică');assert.equal(f.calls.signUp[0].options.data.student_class,null);
+    f.el('registerRole').value='elev';f.w.actualizeazaCampuriInscriere();
+    assert.equal(f.el('registerClass').required,true);assert.equal(f.el('registerSubject').disabled,true);
+});
+test('missing or invalid school information blocks account creation', async () => {
+    for (const [id,value] of [['registerCounty','Invalid'],['registerLocality','  '],['registerSchool',''],['registerClass',''],['registerSchool','a'.repeat(201)]]) {
+        const f=loadAuth();f.el(id).value=value;await f.w.inregistreazaUtilizator();assert.equal(f.calls.signUp.length,0,id);
+    }
+});
+
+test('signup shows actionable provider errors without blaming school data', async () => {
+    const cases=[
+        [{code:'over_email_send_rate_limit'},/Limita de emailuri/],
+        [{code:'email_address_not_authorized'},/SMTP/],
+        [{code:'user_already_exists'},/Există deja un cont/],
+        [{code:'unexpected_failure',message:'Database error saving new user'},/baza de date/],
+        [{message:'Error sending confirmation email'},/confirmare nu a putut fi trimis/],
+        [{name:'AuthRetryableFetchError'},/Conexiunea/]
+    ];
+    for (const [error,expected] of cases) {
+        const f=loadAuth();f.w.supabaseClient.auth.signUp=async()=>({data:null,error});
+        await f.w.inregistreazaUtilizator();assert.match(f.el('loginMesaj').textContent,expected);
+    }
+});
+test('repeated signup clicks make only one in-flight request and failure allows retry', async () => {
+    const f=loadAuth();let done,count=0;
+    f.w.supabaseClient.auth.signUp=()=>{count++;return new Promise(resolve=>{done=resolve})};
+    const pending=f.w.inregistreazaUtilizator();await f.w.inregistreazaUtilizator();assert.equal(count,1);
+    done({data:null,error:{code:'over_request_rate_limit'}});await pending;
+    f.w.supabaseClient.auth.signUp=async()=>{count++;return {data:{session:null,user:{id:'qa'}},error:null}};
+    await f.w.inregistreazaUtilizator();assert.equal(count,2);assert.match(f.el('loginMesaj').textContent,/email de confirmare/i);
 });
