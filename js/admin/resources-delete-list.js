@@ -53,24 +53,24 @@ async function stergeOpera(operaId) {
         }
 
 
-        const esteInstagramImagine =
-            opera.personaje_instagram &&
-            !/\.pdf(?:$|[?#])/i.test(opera.personaje_instagram) &&
-            (opera.personaje_instagram.includes(`/${IMAGINI_BUCKET}/`) || opera.personaje_instagram.startsWith(`storage://${IMAGINI_BUCKET}/`));
-
         const fisiere = [
-            obtineCalePDF(opera.pdf),
-            obtineCalePDF(opera.pdf_analiza_literara),
-            obtineCalePDF(opera.pdf_valori_morale),
-            obtineCalePDF(opera.pdf_caracterizare),
-            obtineCalePDF(opera.rezumat_word),
-            esteInstagramImagine ? null : obtineCalePDF(opera.personaje_instagram)
+            obtineCalePDF(
+                opera.pdf
+            ),
+            obtineCalePDF(
+                opera.pdf_analiza_literara
+            ),
+            obtineCalePDF(
+                opera.pdf_valori_morale
+            ),
+            obtineCalePDF(
+                opera.pdf_caracterizare
+            ),
+            obtineCalePDF(
+                opera.personaje_instagram
+            )
         ]
             .filter(Boolean);
-
-        const imagini = esteInstagramImagine
-            ? [typeof obtineCaleResursa === "function" ? obtineCaleResursa(opera.personaje_instagram, IMAGINI_BUCKET) : obtineCaleStorage(opera.personaje_instagram)].filter(Boolean)
-            : [];
 
 
         const {
@@ -122,21 +122,6 @@ async function stergeOpera(operaId) {
 
             }
 
-        }
-
-        if (imagini.length > 0) {
-            const { error: deleteImagesError } =
-                await supabaseClient
-                    .storage
-                    .from(IMAGINI_BUCKET)
-                    .remove(imagini);
-
-            if (deleteImagesError) {
-                console.error(
-                    "Opera a fost ștearsă din DB, dar imaginile asociate nu:",
-                    deleteImagesError
-                );
-            }
         }
 
 

@@ -233,25 +233,17 @@ async function inlocuiestePDF(
             pdf_valori_morale: "Valori morale",
             pdf_caracterizare: "Caracterizare"
         };
-        try {
-            if (continutAI) {
-                await salveazaDocumentAI({
-                    sourceKey: `opera:${operaId}:${coloana}`,
-                    sourceType: "opera",
-                    sourceId: operaId,
-                    title: `${opera.titlu || "Operă"} — ${categoriiAI[coloana] || "Document"}`,
-                    category: categoriiAI[coloana] || "Operă",
-                    file: fisier,
-                    storageRef: valoareNoua,
-                    text: continutAI,
-                    metadata: { opera_titlu: opera.titlu || null, autor_id: opera.autor_id }
-                });
-            } else {
-                await supabaseClient.from("documente_ai").delete().eq("source_key", `opera:${operaId}:${coloana}`);
-            }
-        } catch (aiError) {
-            console.warn("Noul PDF a fost salvat, dar indexul AI nu a putut fi actualizat:", aiError);
-        }
+        await salveazaDocumentAI({
+            sourceKey: `opera:${operaId}:${coloana}`,
+            sourceType: "opera",
+            sourceId: operaId,
+            title: `${opera.titlu || "Operă"} — ${categoriiAI[coloana] || "Document"}`,
+            category: categoriiAI[coloana] || "Operă",
+            file: fisier,
+            storageRef: valoareNoua,
+            text: continutAI,
+            metadata: { opera_titlu: opera.titlu || null, autor_id: opera.autor_id }
+        });
 
 
         // ==================================================
@@ -285,14 +277,22 @@ async function inlocuiestePDF(
         // 7. SUCCES
         // ==================================================
 
+        if (status) {
+
+            status.textContent =
+                "PDF-ul a fost înlocuit cu succes!";
+
+            status.style.color =
+                "var(--admin-success, #2e7d32)";
+        }
+
+
         input.value = "";
 
 
         await incarcaOpereAdmin();
         await incarcaListaPDF();
         await incarcaAutori();
-
-        afiseazaStatusOperaDupaReincarcare(operaId, "PDF-ul a fost înlocuit cu succes!");
 
 
     } catch (error) {
@@ -314,14 +314,6 @@ async function inlocuiestePDF(
         }
 
     }
-}
-
-function afiseazaStatusOperaDupaReincarcare(operaId, mesaj, eroare = false) {
-    const statusActual = document.getElementById(`inlocuireStatus-${operaId}`);
-    if (!statusActual) return;
-    statusActual.closest("details")?.setAttribute("open", "");
-    statusActual.textContent = mesaj;
-    statusActual.style.color = eroare ? "var(--admin-error, #c62828)" : "var(--admin-success, #2e7d32)";
 }
 
 function obtineCaleResursa(valoare, bucket) {
@@ -405,7 +397,6 @@ async function inlocuiesteFisierOpera(
     }
 
     let caleNoua = null;
-    let dbSalvat = false;
 
     try {
 
@@ -480,44 +471,31 @@ async function inlocuiesteFisierOpera(
                 .eq("id", operaId);
 
         if (updateError) {
+            await supabaseClient.storage.from(bucket).remove([caleNoua]);
             throw updateError;
         }
-        dbSalvat = true;
 
-        if (esteRezumatScris || esteDocumentPDF) {
-            try {
-                if (continutDocumentAI) {
-                    await salveazaDocumentAI({
-                        sourceKey: `opera:${operaId}:${coloana}`,
-                        sourceType: "opera",
-                        sourceId: operaId,
-                        title: `${opera.titlu || "Operă"} — ${coloana === "rezumat_word" ? "Rezumat scris" : "Personaje"}`,
-                        category: coloana === "rezumat_word" ? "Rezumat scris" : "Personaje",
-                        file: fisier,
-                        storageRef: valoareNoua,
-                        text: continutDocumentAI,
-                        metadata: { opera_titlu: opera.titlu || null, autor_id: opera.autor_id }
-                    });
-                } else {
-                    await supabaseClient.from("documente_ai").delete().eq("source_key", `opera:${operaId}:${coloana}`);
-                }
-            } catch (aiError) {
-                console.warn("Resursa a fost salvată, dar indexul AI nu a putut fi actualizat:", aiError);
-            }
+        if ((esteRezumatScris || esteDocumentPDF) && continutDocumentAI) {
+            await salveazaDocumentAI({
+                sourceKey: `opera:${operaId}:${coloana}`,
+                sourceType: "opera",
+                sourceId: operaId,
+                title: `${opera.titlu || "Operă"} — ${coloana === "rezumat_word" ? "Rezumat scris" : "Personaje"}`,
+                category: coloana === "rezumat_word" ? "Rezumat scris" : "Personaje",
+                file: fisier,
+                storageRef: valoareNoua,
+                text: continutDocumentAI,
+                metadata: { opera_titlu: opera.titlu || null, autor_id: opera.autor_id }
+            });
         }
 
-        let bucketVechi = bucket;
-        let caleVeche = obtineCaleResursa(opera[coloana], bucket);
-        if (!caleVeche && coloana === "personaje_instagram" && bucket !== IMAGINI_BUCKET) {
-            caleVeche = obtineCaleResursa(opera[coloana], IMAGINI_BUCKET);
-            if (caleVeche) bucketVechi = IMAGINI_BUCKET;
-        }
+        const caleVeche = obtineCaleResursa(opera[coloana], bucket);
 
         if (caleVeche) {
             const { error: deleteError } =
                 await supabaseClient
                     .storage
-                    .from(bucketVechi)
+                    .from(bucket)
                     .remove([caleVeche]);
 
             if (deleteError) {
@@ -526,14 +504,15 @@ async function inlocuiesteFisierOpera(
         }
 
         input.value = "";
+        status.textContent = "Resursa a fost înlocuită cu succes!";
+        status.style.color = "var(--admin-success, #2e7d32)";
 
         await incarcaOpereAdmin();
         await incarcaAutori();
-        afiseazaStatusOperaDupaReincarcare(operaId, "Resursa a fost înlocuită cu succes!");
 
     } catch (error) {
 
-        if (caleNoua && !dbSalvat) {
+        if (caleNoua) {
             await supabaseClient.storage.from(bucket).remove([caleNoua]);
         }
 
@@ -589,10 +568,11 @@ async function inlocuiesteLinkOpera(operaId, coloana, inputId) {
         }
 
         input.value = "";
+        status.textContent = "Linkul a fost înlocuit cu succes!";
+        status.style.color = "var(--admin-success, #2e7d32)";
 
         await incarcaOpereAdmin();
         await incarcaAutori();
-        afiseazaStatusOperaDupaReincarcare(operaId, "Linkul a fost înlocuit cu succes!");
 
     } catch (error) {
         console.error("Eroare înlocuire link:", error);

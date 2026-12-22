@@ -14,13 +14,14 @@ function randareResurseOpera(opera) {
                 const areRezumatWord =
                     !!opera.rezumat_word;
 
-                const linkFilmSigur = typeof sanitizeazaUrlExtern === "function" ? sanitizeazaUrlExtern(opera.link_film) : "";
-                const linkAudiobookSigur = typeof sanitizeazaUrlExtern === "function" ? sanitizeazaUrlExtern(opera.link_audiobook) : "";
-                const linkTestLecturaSigur = typeof sanitizeazaUrlExtern === "function" ? sanitizeazaUrlExtern(opera.link_test_lectura) : "";
+                const areLinkFilm =
+                    !!opera.link_film;
 
-                const areLinkFilm = !!linkFilmSigur;
-                const areLinkAudiobook = !!linkAudiobookSigur;
-                const areLinkTestLectura = !!linkTestLecturaSigur;
+                const areLinkAudiobook =
+                    !!opera.link_audiobook;
+
+                const areLinkTestLectura =
+                    !!opera.link_test_lectura;
 
                 const areImaginePersonaje =
                     !!opera.personaje_instagram;
@@ -56,7 +57,7 @@ function randareResurseOpera(opera) {
                         <button
                             class="opera-btn"
                             type="button"
-                            onclick='deschidePDF(${escapeHTML(JSON.stringify(opera.pdf))})'>
+                            onclick='deschidePDF(${JSON.stringify(opera.pdf)})'>
 
                             📕 Rezumat
 
@@ -73,7 +74,7 @@ function randareResurseOpera(opera) {
                         <button
                             class="opera-btn"
                             type="button"
-                            onclick='deschidePDF(${escapeHTML(JSON.stringify(opera.pdf_analiza_literara))})'>
+                            onclick='deschidePDF(${JSON.stringify(opera.pdf_analiza_literara)})'>
 
                             📚 Analiză literară
 
@@ -91,7 +92,7 @@ function randareResurseOpera(opera) {
                         <button
                             class="opera-btn"
                             type="button"
-                            onclick='deschidePDF(${escapeHTML(JSON.stringify(opera.pdf_valori_morale))})'>
+                            onclick='deschidePDF(${JSON.stringify(opera.pdf_valori_morale)})'>
 
                             ❤️ Valori morale
 
@@ -109,7 +110,7 @@ function randareResurseOpera(opera) {
                         <button
                             class="opera-btn"
                             type="button"
-                            onclick='deschidePDF(${escapeHTML(JSON.stringify(opera.pdf_caracterizare))})'>
+                            onclick='deschidePDF(${JSON.stringify(opera.pdf_caracterizare)})'>
 
                             👤 Personaje și semnificații
 
@@ -126,7 +127,7 @@ function randareResurseOpera(opera) {
                         <button
                             class="opera-btn"
                             type="button"
-                            onclick='descarcaRezumatWord(${escapeHTML(JSON.stringify(opera.rezumat_word))})'>
+                            onclick='descarcaRezumatWord(${JSON.stringify(opera.rezumat_word)})'>
 
                             📄 Descarcă rezumatul Word
 
@@ -138,19 +139,19 @@ function randareResurseOpera(opera) {
 
                 if (areLinkFilm) {
                     butoane += `
-                        <a class="opera-link" href="${escapeHTML(linkFilmSigur)}" target="_blank" rel="noopener noreferrer">🎬 Film (filă nouă)</a>
+                        <a class="opera-link" href="${escapeHTML(opera.link_film)}" target="_blank" rel="noopener noreferrer">🎬 Film (filă nouă)</a>
                     `;
                 }
 
                 if (areLinkAudiobook) {
                     butoane += `
-                        <a class="opera-link" href="${escapeHTML(linkAudiobookSigur)}" target="_blank" rel="noopener noreferrer">🎧 Audiobook (filă nouă)</a>
+                        <a class="opera-link" href="${escapeHTML(opera.link_audiobook)}" target="_blank" rel="noopener noreferrer">🎧 Audiobook (filă nouă)</a>
                     `;
                 }
 
                 if (areLinkTestLectura) {
                     butoane += `
-                        <a class="opera-link" href="${escapeHTML(linkTestLecturaSigur)}" target="_blank" rel="noopener noreferrer">📝 Test de lectură (filă nouă)</a>
+                        <a class="opera-link" href="${escapeHTML(opera.link_test_lectura)}" target="_blank" rel="noopener noreferrer">📝 Test de lectură (filă nouă)</a>
                     `;
                 }
 
@@ -169,7 +170,7 @@ function randareResurseOpera(opera) {
                         <button
                             class="opera-btn personaje-instagram-btn"
                             type="button"
-                            onclick='deschidePDF(${escapeHTML(JSON.stringify(opera.personaje_instagram))})'>
+                            onclick='deschidePDF(${JSON.stringify(opera.personaje_instagram)})'>
 
                             📷 Instagramul personajelor
 
@@ -403,8 +404,6 @@ async function incarcaAutori() {
                     "</p>";
         });
 
-        deschideAutorulDinRuta();
-
 
     } catch (error) {
         stareBibliotecaCarti("Nu am putut încărca biblioteca de cărți.");
@@ -428,19 +427,6 @@ async function incarcaAutori() {
 function stareBibliotecaCarti(message) {
     const list = document.getElementById('listaCarti');
     if (list) list.textContent = message;
-}
-
-function deschideAutorulDinRuta() {
-    const hash = window.location.hash.slice(1);
-    if (!hash.startsWith('autor-')) return;
-    const autorId = decodeURIComponent(hash.slice('autor-'.length));
-    const card = document.getElementById(`autor-${autorId}`);
-    if (card) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        if (typeof deschideAutorPopup === 'function') deschideAutorPopup(null, card);
-    } else if (typeof navigheazaLaAutor === 'function' && typeof autoriHarta !== 'undefined' && autoriHarta.some(a => String(a.id) === autorId)) {
-        navigheazaLaAutor(autorId);
-    }
 }
 
 function deschideCarteaDinRuta() {

@@ -80,14 +80,6 @@ async function handlePasswordReset(event) {
             throw error;
         }
 
-        try {
-            if (window.localStorage) {
-                localStorage.setItem(CHEIE_ULTIMA_ACTIVITATE, Date.now().toString());
-            }
-        } catch (storageError) {
-            console.warn("Nu am putut actualiza timestamp-ul local:", storageError);
-        }
-
         resetPasswordForm.reset();
         showResetPasswordMessage("Parola a fost schimbată. Poți intra acum în cont.");
         window.setTimeout(() => {
@@ -95,14 +87,8 @@ async function handlePasswordReset(event) {
         }, 1500);
     } catch (error) {
         console.error("Password reset error:", error);
-        const errMsg = String(error?.message || "").toLowerCase();
-        const isSamePassword =
-            error?.code === "same_password" ||
-            errMsg.includes("different from the old password");
         showResetPasswordMessage(
-            isSamePassword
-                ? "Noua parolă trebuie să fie diferită de parola anterioară."
-                : "Linkul de resetare a expirat sau nu mai este valid. Solicită un link nou.",
+            "Linkul de resetare a expirat sau nu mai este valid. Solicită un link nou.",
             true
         );
         resetPasswordButton.disabled = false;
@@ -122,12 +108,8 @@ async function handleEmailConfirmation() {
             throw error;
         }
 
-        try {
-            if (window.localStorage) {
-                localStorage.setItem(CHEIE_ULTIMA_ACTIVITATE, Date.now().toString());
-            }
-        } catch (storageError) {
-            console.warn("Nu am putut actualiza timestamp-ul local:", storageError);
+        if (window.localStorage) {
+            localStorage.setItem(CHEIE_ULTIMA_ACTIVITATE, Date.now().toString());
         }
 
         if (data && data.session) {

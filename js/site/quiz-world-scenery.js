@@ -29,7 +29,7 @@ window.QuizWorldScenery = (() => {
             for(let i=0;i<6;i++) { const frond=cone(.34*s,1.9*s,palette.leaf,x,2.5*s,z,'palm-frond'); frond.rotation.z=1.1; frond.rotation.y=i*Math.PI/3; }
         }
         function crystal(x,y,z,s=1) { const obj=cone(.24*s,1.2*s,palette.accent,x,y+.6*s,z,'ice-crystal'); obj.rotation.z=x>0?-.18:.18; return obj; }
-        function pool(x,z,w=1.5,d=1.5) { const water=new THREE.Mesh(new THREE.BoxGeometry(w,.04,d),new THREE.MeshStandardMaterial({color:0x478f9d,roughness:.22,metalness:.28,transparent:true,opacity:.8})); water.position.set(x,.08,z); water.name='water'; parent.add(water); return water; }
+        function pool(x,z,w=1.5,d=1.5) { const water=box(w,.04,d,0x478f9d,x,.08,z,'water'); water.material = new THREE.MeshStandardMaterial({color:0x478f9d,roughness:.22,metalness:.28,transparent:true,opacity:.8}); return water; }
         function vine(x,z,length=2.5) {
             const v=cylinder(.035,length,palette.leaf,x,3.8-length/2,z,'hanging-vine'); v.rotation.z=Math.sin(z)*.15; return v;
         }
@@ -37,7 +37,7 @@ window.QuizWorldScenery = (() => {
     }
     function buildEnvironment(context) {
         const { THREE, scene, world } = context;
-        const palette=PALETTES[world]||PALETTES.jungle;
+        const palette=PALETTES[world];
         const parent=new THREE.Group(); parent.name='environment-'+world; scene.add(parent);
         const t=tools({...context,parent,palette});
         scene.background=new THREE.Color(palette.sky); scene.fog=new THREE.FogExp2(palette.sky,palette.fog);
@@ -72,7 +72,7 @@ window.QuizWorldScenery = (() => {
     }
     function buildRoom(context) {
         const { THREE, world, parent, index, boss }=context;
-        const palette=PALETTES[world]||PALETTES.jungle,t=tools({...context,palette});
+        const palette=PALETTES[world],t=tools({...context,palette});
         const room=window.QuizWorlds.room(world,index,boss);
         parent.name=world+'-'+room.id;
         t.box(6,.16,6.3,palette.ground,0,.01,-3.55,'room-floor');
@@ -129,7 +129,7 @@ window.QuizWorldScenery = (() => {
             } else if(room.id==='waterfall') {
                 t.pool(-1.9,-4,1.7,3.5);
                 for(let i=0;i<5;i++)t.stone(.55,palette.rock,-2.4,.4+i*.65,-5.5,'waterfall-cliff');
-                const water=new THREE.Mesh(new THREE.BoxGeometry(.9,3,.09),new THREE.MeshStandardMaterial({color:0x75b6bf,transparent:true,opacity:.68,roughness:.25}));water.position.set(-1.9,1.55,-5.25);water.name='waterfall';parent.add(water);
+                const water=t.box(.9,3,.09,0x75b6bf,-1.9,1.55,-5.25,'waterfall');water.material=new THREE.MeshStandardMaterial({color:0x75b6bf,transparent:true,opacity:.68,roughness:.25});
                 t.tree(2.2,-4.5);
             } else {
                 t.cylinder(.85,4.5,palette.wood,0,2.25,-6,'ancient-tree');

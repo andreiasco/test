@@ -4,9 +4,7 @@ const LOGIN_MODAL_HTML = `
 
 <div
     id="loginModal"
-    class="login-modal ascuns"
-    role="dialog"
-    aria-modal="true">
+    class="login-modal ascuns">
 
     <div class="login-box">
 

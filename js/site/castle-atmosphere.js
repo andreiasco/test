@@ -15,7 +15,7 @@ window.CastleQuizAtmosphere = (() => {
         }
         function textured(kind, color) {
             const key = `${kind}-${color}`;
-            if (!owned.has(key)) owned.set(key, surface?.(kind, color) || material(`${key}-plain`, color));
+            if (!owned.has(key)) owned.set(key, surface?.(kind, color)?.clone() || material(`${key}-plain`, color));
             return owned.get(key);
         }
         function add(geometry, mat, position = [0, 0, 0], scale = [1, 1, 1], rotation = [0, 0, 0]) {

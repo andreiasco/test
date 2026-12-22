@@ -13,10 +13,8 @@ function obtineCaleStorage(url) {
         const marker =
             "/storage/v1/object/";
 
-        const faraQuery = url.split(/[?#]/)[0];
-
         const index =
-            faraQuery.indexOf(marker);
+            url.indexOf(marker);
 
         if (index === -1) {
 
@@ -26,40 +24,29 @@ function obtineCaleStorage(url) {
 
 
         const dupaMarker =
-            faraQuery.substring(
+            url.substring(
                 index + marker.length
             );
 
 
-        const segmente =
-            dupaMarker.split("/").filter(Boolean);
+        const pozitii =
+            dupaMarker.indexOf("/");
 
 
-        if (segmente.length < 2) {
-
-            return null;
-
-        }
-
-
-        const moduriAcces = ["public", "sign", "authenticated"];
-        if (moduriAcces.includes(segmente[0]) && segmente.length < 3) {
-            return null;
-        }
-        const caleSegmente =
-            moduriAcces.includes(segmente[0])
-                ? segmente.slice(2)
-                : segmente.slice(1);
-
-
-        if (!caleSegmente.length) {
+        if (pozitii === -1) {
 
             return null;
 
         }
 
 
-        return decodeURIComponent(caleSegmente.join("/"));
+        const cale =
+            dupaMarker.substring(
+                pozitii + 1
+            );
+
+
+        return decodeURIComponent(cale);
 
     } catch (error) {
 
