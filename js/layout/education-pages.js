@@ -14,7 +14,27 @@ function paginaColectieEducationala(collection) {
         <div class="education-list" data-education-list="${collection.key}"><p>Se încarcă...</p></div>
     </section></div>`;
 }
-const EDUCATION_PAGES_HTML = EDUCATION_COLLECTIONS.map(paginaColectieEducationala).join('') + `
+function paginaFiseGimnaziu(page) {
+    const types = FISE_GIMNAZIU_CONFIG.types.filter(type => page.allowedTypes.includes(type.key));
+    const grades = [['5', 'V'], ['6', 'VI'], ['7', 'VII'], ['8', 'VIII']];
+    return `<div id="pagina-${page.key}" class="pagina alma-page education-${page.key}"><section id="${page.key}">
+        <a class="alma-back" href="#${page.parent}">← ${EDUCATION_PARENTS[page.parent]}</a>
+        <p class="alma-eyebrow">${EDUCATION_PARENTS[page.parent]}</p>
+        <h1 class="titlu education-title"><span class="alma-icon">${almaIcon(page.icon)}</span>${page.title}</h1>
+        <p class="subtitlu">${page.intro}</p>
+        <div class="education-filters" data-fise-filters="${page.view}">
+            <label>Clasa<select data-fise-grade><option value="">Toate clasele</option>${grades.map(([num, roman]) => `<option value="${num}">Clasa a ${roman}-a</option>`).join('')}</select></label>
+            <label>Tip fișă<select data-fise-type><option value="">Toate</option>${types.map(type => `<option value="${type.key}">${type.plural}</option>`).join('')}</select></label>
+            <label>Caută în fișe<input type="search" data-fise-search placeholder="Titlu, lecție sau fișier..."></label>
+        </div>
+        <p data-fise-count="${page.view}" role="status"></p>
+        <div class="education-list" data-fise-list="${page.view}"><p>Se încarcă...</p></div>
+        <div class="fise-load-more-wrap" data-fise-more="${page.view}"></div>
+    </section></div>`;
+}
+const EDUCATION_PAGES_HTML = EDUCATION_COLLECTIONS.map(paginaColectieEducationala).join('')
+    + (typeof FISE_GIMNAZIU_CONFIG !== 'undefined' ? FISE_GIMNAZIU_CONFIG.pages.map(paginaFiseGimnaziu).join('') : '')
+    + `
 <div id="pagina-informatii-adeverinte" class="pagina alma-page"><section id="informatii-adeverinte">
     <a class="alma-back" href="#revista">← Reviste digitale</a><p class="alma-eyebrow">PUBLICAREA CONTRIBUȚIILOR</p>
     <h1 class="titlu">Adeverințe de publicare</h1><p class="subtitlu">Ce oferă în prezent platforma și unde urmărești contribuția trimisă.</p>

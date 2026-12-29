@@ -4,8 +4,9 @@
 function afiseazaPagina(hash = window.location.hash) {
 
     const ancora = hash.replace("#", "") || "acasa";
+    const fisePages = typeof FISE_GIMNAZIU_CONFIG !== "undefined" ? FISE_GIMNAZIU_CONFIG.pages : [];
     const pagini = {
-        ...Object.fromEntries([...EDUCATION_COLLECTIONS.map(collection => collection.key), ...EDUCATION_STATIC_ROUTES].map(key => [key, 'pagina-' + key])),
+        ...Object.fromEntries([...EDUCATION_COLLECTIONS.map(collection => collection.key), ...fisePages.map(page => page.key), ...EDUCATION_STATIC_ROUTES].map(key => [key, 'pagina-' + key])),
         acasa: "pagina-acasa",
         elevi: "pagina-elevi",
         profesori: "pagina-profesori",
@@ -17,8 +18,10 @@ function afiseazaPagina(hash = window.location.hash) {
         contact: "pagina-contact",
         "rezumate-literare": "pagina-elevi",
         "biblioteca-vizuala": "pagina-elevi",
+        "fise-gimnaziu-elevi": "pagina-elevi",
         "evaluarea-nationala": "pagina-elevi",
         "exercitii-recapitulari": "pagina-elevi",
+        "fise-gimnaziu-profesori": "pagina-profesori",
         "teste-evaluari": "pagina-profesori",
         "adaptari-ces": "pagina-profesori",
         "analiza-diagnoza": "pagina-profesori",
@@ -63,7 +66,7 @@ function afiseazaPagina(hash = window.location.hash) {
         "harta",
         "revista",
         "numere-publicate"
-    ].includes(ancora) || [...EDUCATION_COLLECTIONS.map(item => item.key), ...EDUCATION_STATIC_ROUTES].includes(ancora);
+    ].includes(ancora) || [...EDUCATION_COLLECTIONS.map(item => item.key), ...fisePages.map(page => page.key), ...EDUCATION_STATIC_ROUTES].includes(ancora);
 
     document.querySelectorAll(".pagina").forEach(pagina => {
         const active = pagina.id === paginaId;
@@ -84,7 +87,8 @@ function afiseazaPagina(hash = window.location.hash) {
         const samePage = pagini[target] === paginaId;
         const homeLink = ancora === 'despre-noi' ? 'despre-noi' : 'acasa';
         const educationPage = EDUCATION_COLLECTIONS.find(collection => ancora === collection.key);
-        const materialRoute = educationPage?.parent === target || (EDUCATION_STATIC_ROUTES.includes(ancora) && target === 'revista');
+        const fisePage = fisePages.find(page => ancora === page.key);
+        const materialRoute = educationPage?.parent === target || fisePage?.parent === target || (EDUCATION_STATIC_ROUTES.includes(ancora) && target === 'revista');
         const currentPage = samePage && (paginaId !== 'pagina-acasa' || target === homeLink);
         if (currentPage || studentRoute || gameRoute || magazineRoute || materialRoute) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
@@ -119,6 +123,7 @@ if (typeof initializeazaAiAssistant === "function") initializeazaAiAssistant();
 if (typeof incarcaQuizuri === "function") incarcaQuizuri();
 if (typeof incarcaRevista === "function") incarcaRevista();
 if (typeof initializeazaResurseEducationale === "function") initializeazaResurseEducationale();
+if (typeof initializeazaFiseGimnaziu === "function") initializeazaFiseGimnaziu();
 
 verificaSesiunea();
 

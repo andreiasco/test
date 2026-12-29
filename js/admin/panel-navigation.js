@@ -5,6 +5,7 @@
         autori: ["incarcaAutoriAdmin"],
         opere: ["incarcaListaAutoriSelect", "incarcaOpereAdmin"],
         limba: ["incarcaLimbaAdmin"],
+        "fise-gimnaziu": ["incarcaFiseGimnaziuAdmin"],
         pdf: ["incarcaListaPDF"],
         quiz: ["incarcaQuizuriAdmin", "incarcaClasamentQuiz"],
         revista: ["incarcaRevistaAdmin", "incarcaNumereRevistaAdmin", "incarcaCreatiiEleviAdmin"],

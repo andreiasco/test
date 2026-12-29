@@ -4,10 +4,12 @@ const ADMIN_LIBRARY_NAV = {
         { page: 'autori', title: 'Autori', icon: 'user', id: 'adminTabAutori' },
         { page: 'opere', title: 'Opere', icon: 'book', id: 'adminTabOpere' },
         { page: 'limba', title: 'Limba română', icon: 'magazine', id: 'adminTabLimba' },
+        { page: 'fise-gimnaziu', title: 'Fișe teorie, exerciții și bareme', icon: 'file', id: 'adminTabFiseGimnaziuElevi' },
         ...EDUCATION_COLLECTIONS.filter(item => item.parent === 'elevi').map(item => ({ page: 'resurse-' + item.key, title: item.title, icon: item.icon, id: 'admin-tab-' + item.key }))
     ],
     profesori: [
         { page: 'limba', title: 'Limba română', icon: 'magazine', id: 'adminTabLimbaProfesori' },
+        { page: 'fise-gimnaziu', title: 'Fișe teorie, exerciții și bareme', icon: 'file', id: 'adminTabFiseGimnaziuProfesori' },
         ...EDUCATION_COLLECTIONS.filter(item => item.parent === 'profesori').map(item => ({ page: 'resurse-' + item.key, title: item.title, icon: item.icon, id: 'admin-tab-' + item.key }))
     ]
 };

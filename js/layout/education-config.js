@@ -332,3 +332,33 @@ const EDUCATION_COLLECTIONS = [
 ];
 const EDUCATION_PARENTS = { elevi: "Biblioteca elevului", profesori: "Biblioteca profesorului", revista: "Reviste digitale" };
 const EDUCATION_STATIC_ROUTES = ["informatii-adeverinte", "reguli-publicare"];
+const FISE_GIMNAZIU_CONFIG = {
+    table: "fise_gimnaziu",
+    bucket: "FiseGimnaziu",
+    pageSize: 40,
+    types: [
+        { key: "teorie", label: "Fișă de teorie", plural: "Fișe de teorie", audience: "elevi și profesori" },
+        { key: "exercitii", label: "Fișă de exerciții", plural: "Fișe de exerciții", audience: "elevi și profesori" },
+        { key: "barem", label: "Barem de corectare", plural: "Bareme de corectare", audience: "doar profesori" }
+    ],
+    pages: [
+        {
+            key: "fise-teorie-exercitii",
+            view: "elevi",
+            parent: "elevi",
+            title: "Fișe de teorie și exerciții",
+            icon: "file",
+            intro: "Fișe de teorie și fișe de exerciții pentru clasele V–VIII, organizate pe clase și lecții.",
+            allowedTypes: ["teorie", "exercitii"]
+        },
+        {
+            key: "fise-teorie-exercitii-bareme",
+            view: "profesori",
+            parent: "profesori",
+            title: "Fișe de teorie, exerciții și bareme",
+            icon: "file",
+            intro: "Fișe de teorie, fișe de exerciții și bareme de corectare pentru clasele V–VIII, organizate pe clase și lecții.",
+            allowedTypes: ["teorie", "exercitii", "barem"]
+        }
+    ]
+};

@@ -113,7 +113,7 @@ let pdfPreviewDownloadName = "material.pdf";
 let pdfPreviewDownloadBlob = null;
 let pdfPreviewDocument = null;
 
-async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false) {
+async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false, downloadName = "material.pdf") {
     const modal = document.getElementById("pdfPreviewModal");
     const pages = document.getElementById("pdfPreviewPages");
     const titlu = document.getElementById("pdfPreviewTitlu");
@@ -128,7 +128,7 @@ async function deschidePrevizualizarePDF(signedUrl, esteAutentificat = false) {
         pdfPreviewDocument = null;
     }
     pdfPreviewDownloadUrl = esteAutentificat ? signedUrl : "";
-    pdfPreviewDownloadName = "material.pdf";
+    pdfPreviewDownloadName = downloadName || "material.pdf";
     pdfPreviewDownloadBlob = null;
     downloadButton.classList.toggle("ascuns", !esteAutentificat);
     titlu.textContent = esteAutentificat ? "Vizualizare material" : "Previzualizare material";
