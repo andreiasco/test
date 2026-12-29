@@ -49,6 +49,8 @@ const ADMIN_PANEL_HTML = [
     ADMIN_ACCOUNT_PANEL_HTML,
     `</section>`,
 
+    `<section class="admin-object-page" data-admin-page="fise-gimnaziu" aria-labelledby="adminTabFiseGimnaziuElevi" hidden>${ADMIN_FISE_GIMNAZIU_HTML}</section>`,
+
     ...EDUCATION_COLLECTIONS.filter(collection => collection.parent !== 'revista').map(collection => `<section class="admin-object-page" data-admin-page="resurse-${collection.key}" aria-labelledby="admin-tab-${collection.key}" hidden>${editorEducationalHTML(collection)}</section>`),
 
     `</div>`,

@@ -80,6 +80,9 @@ const ALMA_STUDENT_CATEGORIES = [
     almaCategory('biblioteca-vizuala', 'Biblioteca vizuală', 'Fișe și scheme vizuale pentru învățare și recapitulare.', 'magazine', [
         ['Fișe vizuale și scheme colorate', 'Noțiuni-cheie, exemple și scheme pentru recapitulare.', '#fise-vizuale']
     ]),
+    almaCategory('fise-gimnaziu-elevi', 'Fișe de teorie și exerciții', 'Fișe de teorie și fișe de exerciții pentru clasele V–VIII, organizate pe clase și lecții.', 'file', [
+        ['Fișe de teorie și exerciții (clasele V–VIII)', 'Consultă fișele de teorie și fișele de exerciții, filtrate după clasă, tip și lecție.', '#fise-teorie-exercitii']
+    ]),
     almaCategory('evaluarea-nationala', 'Evaluarea Națională', 'Materiale dedicate pregătirii pentru examen.', 'cap', [
         ['Antrenament pentru examen', 'Vocabular, gramatică, receptarea textului, redactare și teste-model.', '#antrenament-examen']
     ]),
@@ -90,6 +93,9 @@ const ALMA_STUDENT_CATEGORIES = [
     ])
 ].join('');
 const ALMA_TEACHER_CATEGORIES = [
+    almaCategory('fise-gimnaziu-profesori', 'Fișe de teorie, exerciții și bareme', 'Fișe de teorie, fișe de exerciții și bareme de corectare pentru clasele V–VIII.', 'file', [
+        ['Fișe de teorie, exerciții și bareme (clasele V–VIII)', 'Consultă fișele de teorie, exercițiile și baremele de corectare, filtrate după clasă, tip și lecție.', '#fise-teorie-exercitii-bareme']
+    ]),
     almaCategory('teste-evaluari', 'Teste și evaluări', 'Materiale pe clase și o colecție dedicată de evaluări.', 'check', [
         ['Materiale de limba română pe clase', 'Consultă toate materialele disponibile de limba română, pe clase și capitole.', '#limba'],
         ['Teste inițiale, pe unități și module', 'Variante paralele, teste și bareme într-o colecție dedicată.', '#teste-bareme']

@@ -61,3 +61,80 @@ body.dark .education-content h3 { color: #edf3f9; }
     .education-actions > :is(button, a) { flex: 1 1 180px; }
     .education-title { align-items: flex-start; }
 }
+.fise-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-bottom: 12px;
+}
+.alma-page .fise-card-meta .fise-card-grade,
+.fise-card-meta .fise-card-grade {
+    margin: 0;
+}
+#adminPanel .admin-box .education-filters {
+    margin-block: 14px;
+}
+.fise-lesson-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper-alt);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+}
+.fise-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+.fise-badge-teorie {
+    background: #edf2f8;
+    color: #1f4270;
+    border: 1px solid #c9d9ee;
+}
+.fise-badge-exercitii {
+    background: #f8f1e4;
+    color: #7c5814;
+    border: 1px solid #e6d1a3;
+}
+.fise-badge-barem {
+    background: #ecf6ef;
+    color: #1f5c37;
+    border: 1px solid #bdddc7;
+}
+.fise-card-teorie { border-left: 3px solid #365782; }
+.fise-card-exercitii { border-left: 3px solid var(--accent-gold); }
+.fise-card-barem { border-left: 3px solid #2e7d52; }
+.fise-load-more-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+}
+.fise-load-more-wrap:empty {
+    display: none;
+}
+body.dark .fise-badge-teorie {
+    background: #233a57;
+    color: #cfe2fa;
+    border-color: #3a5c85;
+}
+body.dark .fise-badge-exercitii {
+    background: #423922;
+    color: #f0d79f;
+    border-color: #6b582d;
+}
+body.dark .fise-badge-barem {
+    background: #1d3c2b;
+    color: #bce5ca;
+    border-color: #2f6145;
+}
+body.dark .fise-card-teorie { border-left-color: #6fa0db; }
+body.dark .fise-card-barem { border-left-color: #5bb07d; }

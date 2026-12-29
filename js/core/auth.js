@@ -607,6 +607,7 @@ async function afiseazaAdmin(user) {
     if (typeof incarcaRevistaAdmin === "function") incarcaRevistaAdmin();
     if (typeof incarcaNumereRevistaAdmin === "function") incarcaNumereRevistaAdmin();
     if (typeof initializeazaEditoareEducationale === "function") initializeazaEditoareEducationale();
+    if (typeof initializeazaFiseGimnaziuAdmin === "function") initializeazaFiseGimnaziuAdmin();
 
 }
 
