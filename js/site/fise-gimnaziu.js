@@ -65,7 +65,7 @@ function fiseGimnaziuCard(row) {
         ${bodyHtml}
         <div class="education-actions">
             ${row.file_path ? `<button type="button" class="opera-btn" data-fise-open="${escapeHTML(row.id)}">${isPdf ? 'Deschide PDF' : 'Descarcă fișierul'} — ${escapeHTML(row.file_name)}</button>` : ''}
-            ${url ? `<a class="opera-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Deschide linkul (filă nouă)</a>` : ''}
+            ${url ? `<a class="opera-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Deschide linkul</a>` : ''}
         </div>
         <p class="education-file-status" role="status"></p>
     </article>`;

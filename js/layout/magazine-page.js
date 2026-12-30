@@ -1,15 +1,19 @@
 // Componentă de layout: magazine-page.js
 const MAGAZINE_HTML = `
 
-<div id="pagina-revista" class="pagina">
+<div id="pagina-revista" class="pagina alma-page alma-editorial-page">
 
 <section id="revista">
 
-    <p class="alma-eyebrow">IDEILE MERITĂ ÎMPĂRTĂȘITE</p><h2 class="titlu">Reviste digitale</h2>
-
-    <p class="subtitlu">
-        Consultă revista profesorilor și informațiile despre contribuții. Descoperă și creațiile originale ale elevilor.
-    </p>
+    ${almaEditorialMasthead({
+        backHref: '#profesori',
+        backLabel: 'Biblioteca profesorului',
+        kicker: 'IDEILE MERITĂ ÎMPĂRTĂȘITE · PUBLICAȚII',
+        title: 'Reviste digitale',
+        lead: 'Consultă revista profesorilor și informațiile despre contribuții. Descoperă și creațiile originale ale elevilor.',
+        headingTag: 'h1',
+        ornament: 'magazine'
+    })}
 
     <div class="alma-category-list alma-magazine-menu">
         ${almaCategory('revista-elevilor', 'Revista elevilor', 'Poezii, proză, compuneri, recenzii și desene.', 'book', [['Creații originale', 'Poezii, proză, compuneri, recenzii și desene.', '#creatii-elevi']])}
@@ -20,12 +24,17 @@ const MAGAZINE_HTML = `
 
 </div>
 
-<div id="pagina-numere-publicate" class="pagina">
+<div id="pagina-numere-publicate" class="pagina alma-page alma-editorial-page">
 <section id="numere-publicate">
-    <a class="alma-text-link" href="#revista">← Înapoi la Reviste digitale</a>
-    <p class="alma-eyebrow">REVISTA PROFESORILOR</p>
-    <h2 class="titlu">Numere publicate</h2>
-    <p class="subtitlu">Consultă și citește numerele publicate ale revistei profesorilor.</p>
+    ${almaEditorialMasthead({
+        backHref: '#revista',
+        backLabel: 'Reviste digitale',
+        kicker: 'REVISTA PROFESORILOR · ARHIVĂ',
+        title: 'Numere publicate',
+        lead: 'Consultă și citește numerele publicate ale revistei profesorilor.',
+        headingTag: 'h1',
+        ornament: 'magazine'
+    })}
     <div id="listaNumereRevistaSite" class="revista-lista">
         <p>Se încarcă...</p>
     </div>

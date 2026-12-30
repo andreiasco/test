@@ -66,11 +66,39 @@ const ALMA_ICONS = {
 function almaIcon(name) {
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ALMA_ICONS[name] || ALMA_ICONS.book}</svg>`;
 }
+function almaEditorialOrnament(motif = 'book') {
+    const inner = {
+        book: '<path d="M132 64c-11-7-23-7-34-3v52c11-4 23-4 34 3m0-52c11-7 23-7 34-3v52c-11-4-23-4-34 3V64Z" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/><path d="M107 75h15M107 86h15M107 97h11M142 75h15M142 86h15M142 97h11" stroke="currentColor" stroke-width="1" stroke-linecap="round"/>',
+        sheets: '<path d="M108 54h34l16 16v54h-50V54Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M142 54v16h16M118 82h28M118 94h28M118 106h18" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"/>',
+        teacher: '<path d="M98 76 132 58l34 18-34 18-34-18Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M110 83v24c14 10 30 10 44 0V83M166 76v28" stroke="currentColor" stroke-width="1.15" stroke-linecap="round"/>',
+        games: '<path d="M102 64h60v54h-60V64Zm0 14h60M116 64v-10h10v10m12 0v-10h10v10M124 118V96a8 8 0 0 1 16 0v22" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>',
+        magazine: '<rect x="102" y="56" width="60" height="68" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M112 69h40M112 81h40M112 93h18m8 0h14M112 105h40" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"/>'
+    }[motif] || '';
+    return `<svg class="editorial-masthead-ornament books-masthead-ornament" viewBox="0 0 220 180" fill="none" aria-hidden="true">
+        <circle cx="132" cy="90" r="76" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 5"/>
+        <circle cx="132" cy="90" r="58" stroke="currentColor" stroke-width="0.8"/>
+        <path d="M132 22v14M132 144v14M64 90h14M186 90h14" stroke="currentColor" stroke-width="0.9"/>
+        ${inner}
+        <path d="M132 42l4 6-4 6-4-6 4-6Z" fill="currentColor" fill-opacity="0.45"/>
+    </svg>`;
+}
+function almaEditorialMasthead({ backHref, backLabel, kicker, title, lead, headingTag = 'h1', ornament = 'book' }) {
+    const tag = headingTag === 'h2' ? 'h2' : 'h1';
+    return `<header class="editorial-masthead books-masthead">
+        <div class="editorial-masthead-inner books-masthead-inner">
+            ${backHref ? `<a class="alma-back editorial-back books-back" href="${backHref}">← ${backLabel}</a>` : ''}
+            ${kicker ? `<p class="editorial-kicker books-kicker">${kicker}</p>` : ''}
+            <${tag} class="titlu editorial-title books-title">${title}</${tag}>
+            ${lead ? `<p class="subtitlu editorial-lead books-lead">${lead}</p>` : ''}
+        </div>
+        ${almaEditorialOrnament(ornament)}
+    </header>`;
+}
 function almaCategory(id, title, description, icon, items, introduction = '') {
     return `<details class="alma-category" id="${id}"><summary><span class="alma-icon">${almaIcon(icon)}</span><span><strong>${title}</strong><small>${description}</small></span><span class="alma-chevron" aria-hidden="true">+</span></summary><div class="alma-submenu">${introduction}${items.map(([name, text, href, status = 'În pregătire', action = 'Explorează']) => `<div class="alma-resource"><div><h3>${name}</h3><p>${text}</p></div>${href ? `<a class="alma-text-link" href="${href}" aria-label="${action}: ${name}">${action}</a>` : `<span class="alma-status">${status}</span>`}</div>`).join('')}</div></details>`;
 }
-function almaPage(id, eyebrow, title, lead, content) {
-    return `<div id="pagina-${id}" class="pagina alma-page"><section id="${id}"><a class="alma-back" href="#acasa"> Acasă</a><p class="alma-eyebrow">${eyebrow}</p><h1 class="titlu">${title}</h1><p class="subtitlu">${lead}</p>${content}</section></div>`;
+function almaPage(id, eyebrow, title, lead, content, ornament = 'book') {
+    return `<div id="pagina-${id}" class="pagina alma-page alma-editorial-page"><section id="${id}">${almaEditorialMasthead({ backHref: '#acasa', backLabel: 'Acasă', kicker: eyebrow, title, lead, ornament })}${content}</section></div>`;
 }
 const ALMA_STUDENT_CATEGORIES = [
     almaCategory('rezumate-literare', 'Literatură', 'Descoperă literatura după titlul operei sau după autor, cu rezumate, analize și resurse asociate.', 'book', [
@@ -135,13 +163,13 @@ const ALMA_SCHOOL_CATEGORIES = [
     ])
 ].join('');
 const ALMA_HUBS_HTML = [
-    almaPage('elevi', 'ÎNVAȚĂ ÎN RITMUL TĂU', 'Biblioteca elevului', 'Descoperă resursele literare, materialele de limba română și jocurile disponibile. Materialele din fiecare colecție apar pe măsură ce sunt publicate.', `<div class="alma-category-list">${ALMA_STUDENT_CATEGORIES}</div>`),
-    almaPage('profesori', 'IDEI BUNE PENTRU LECȚII REUȘITE', 'Biblioteca profesorului', 'Evaluare, diagnoză, remedial și resurse didactice. Alege o categorie pentru a vedea materialele publicate.', `<div class="alma-category-list">${ALMA_TEACHER_CATEGORIES}</div>`),
-    almaPage('scoala-altfel', 'ÎNVĂȚAREA IESE DIN TIPARE', 'Școala Altfel', 'Descoperă activitățile propuse și jocurile disponibile. Colecțiile viitoare sunt marcate „În pregătire”.', `<div class="alma-category-list">${ALMA_SCHOOL_CATEGORIES}</div>`),
-    almaPage('profesor-ai', 'UN SPRIJIN PENTRU ÎNVĂȚARE', 'Profesor AI', 'Explicații și exerciții de limba și literatura română, adaptate clasei tale.', `<div class="alma-feature-panel"><span class="alma-icon">${almaIcon('ai')}</span><h2>Întreabă. Înțelege. Încearcă din nou.</h2><p>Alege clasa, formulează întrebarea și, dacă dorești, adaugă un fragment de studiu. Asistentul este disponibil după autentificare.</p><button class="alma-primary" type="button" onclick="almaDeschideAsistent()">Deschide Profesor AI</button><p class="alma-action-status" role="status"></p><small>Răspunsurile sunt generate cu AI și trebuie verificate în materialul de studiu. Disponibilitatea depinde de serviciul conectat.</small></div>`),
-    almaPage('abonamente', 'ACCES LA RESURSE', 'Acces la biblioteci', 'Consultă bibliotecile disponibile și informațiile despre acces.', `<div class="alma-two-columns"><article class="alma-feature-panel"><h2>Biblioteca elevului</h2><p>Opere, autori, materiale de limba română și jocuri. Colecțiile sunt completate de administrator.</p><a class="alma-text-link" href="#elevi">Explorează biblioteca</a></article><article class="alma-feature-panel"><h2>Biblioteca profesorului</h2><p>Materiale pe clase și acces la revistă. Consultă colecțiile de evaluare, adaptări CES și remedial.</p><a class="alma-text-link" href="#profesori">Explorează biblioteca</a></article></div><p class="alma-notice">Pachetele de abonament, prețurile și plata online nu sunt încă disponibile. Categoriile noi vor fi completate treptat.</p>`),
-    almaPage('ajutor', 'TE ORIENTEZI UȘOR', 'Cum folosești EDU ALMA', 'Totul începe cu un subiect care îți stârnește curiozitatea.', `<div class="alma-category-list">${almaCategory('ajutor-biblioteci', 'Găsește un material', 'Alege biblioteca și apoi categoria dorită.', 'book', [['Pentru elevi', 'Literatură, limba română și exerciții.', '#elevi'], ['Pentru profesori', 'Resurse pentru pregătirea lecțiilor.', '#profesori']])}${almaCategory('ajutor-cont', 'Contul tău', 'Autentificare, progres și contribuții.', 'cap', [['Elevi', 'Din Cont → Profilul meu poți vedea progresul după autentificare.', null, 'Din profil'], ['Profesori', 'Din Cont → Profilul meu poți trimite materiale pentru revistă spre revizuire.', null, 'Din profil']])}</div>`),
-    almaPage('contact', 'SĂ PĂSTRĂM LEGĂTURA', 'Contribuții la revistă', 'EDU ALMA crește prin ideile celor care iubesc educația.', `<div class="alma-feature-panel"><h2>Contribuie la revista digitală</h2><p>Profesorii autentificați pot trimite materiale spre revizuire din Cont → Profilul meu. Contribuțiile sunt verificate înainte de publicare.</p><a class="alma-text-link" href="#revista">Descoperă revista</a><p class="alma-notice">Datele publice de contact vor fi adăugate în această secțiune.</p></div>`)
+    almaPage('elevi', 'ÎNVAȚĂ ÎN RITMUL TĂU · RESURSE ELEVI', 'Biblioteca elevului', 'Descoperă resursele literare, fișele de teorie și exerciții, materialele de limba română și jocurile disponibile.', `<div class="alma-category-list">${ALMA_STUDENT_CATEGORIES}</div>`, 'book'),
+    almaPage('profesori', 'IDEI BUNE PENTRU LECȚII REUȘITE · RESURSE PROFESORI', 'Biblioteca profesorului', 'Fișe și bareme, evaluare, diagnoză, remedial și resurse didactice. Alege o categorie pentru a consulta materialele publicate.', `<div class="alma-category-list">${ALMA_TEACHER_CATEGORIES}</div>`, 'teacher'),
+    almaPage('scoala-altfel', 'ÎNVĂȚAREA IESE DIN TIPARE', 'Școala Altfel', 'Descoperă activitățile propuse și jocurile disponibile. Colecțiile viitoare sunt marcate „În pregătire”.', `<div class="alma-category-list">${ALMA_SCHOOL_CATEGORIES}</div>`, 'games'),
+    almaPage('profesor-ai', 'UN SPRIJIN PENTRU ÎNVĂȚARE', 'Profesor AI', 'Explicații și exerciții de limba și literatura română, adaptate clasei tale.', `<div class="alma-feature-panel"><span class="alma-icon">${almaIcon('ai')}</span><h2>Întreabă. Înțelege. Încearcă din nou.</h2><p>Alege clasa, formulează întrebarea și, dacă dorești, adaugă un fragment de studiu. Asistentul este disponibil după autentificare.</p><button class="alma-primary" type="button" onclick="almaDeschideAsistent()">Deschide Profesor AI</button><p class="alma-action-status" role="status"></p><small>Răspunsurile sunt generate cu AI și trebuie verificate în materialul de studiu. Disponibilitatea depinde de serviciul conectat.</small></div>`, 'book'),
+    almaPage('abonamente', 'ACCES LA RESURSE', 'Acces la biblioteci', 'Consultă bibliotecile disponibile și informațiile despre acces.', `<div class="alma-two-columns"><article class="alma-feature-panel"><h2>Biblioteca elevului</h2><p>Opere, autori, materiale de limba română și jocuri. Colecțiile sunt completate de administrator.</p><a class="alma-text-link" href="#elevi">Explorează biblioteca</a></article><article class="alma-feature-panel"><h2>Biblioteca profesorului</h2><p>Materiale pe clase și acces la revistă. Consultă colecțiile de evaluare, adaptări CES și remedial.</p><a class="alma-text-link" href="#profesori">Explorează biblioteca</a></article></div><p class="alma-notice">Pachetele de abonament, prețurile și plata online nu sunt încă disponibile. Categoriile noi vor fi completate treptat.</p>`, 'book'),
+    almaPage('ajutor', 'TE ORIENTEZI UȘOR', 'Cum folosești EDU ALMA', 'Totul începe cu un subiect care îți stârnește curiozitatea.', `<div class="alma-category-list">${almaCategory('ajutor-biblioteci', 'Găsește un material', 'Alege biblioteca și apoi categoria dorită.', 'book', [['Pentru elevi', 'Literatură, limba română și exerciții.', '#elevi'], ['Pentru profesori', 'Resurse pentru pregătirea lecțiilor.', '#profesori']])}${almaCategory('ajutor-cont', 'Contul tău', 'Autentificare, progres și contribuții.', 'cap', [['Elevi', 'Din Cont → Profilul meu poți vedea progresul după autentificare.', null, 'Din profil'], ['Profesori', 'Din Cont → Profilul meu poți trimite materiale pentru revistă spre revizuire.', null, 'Din profil']])}</div>`, 'book'),
+    almaPage('contact', 'SĂ PĂSTRĂM LEGĂTURA', 'Contribuții la revistă', 'EDU ALMA crește prin ideile celor care iubesc educația.', `<div class="alma-feature-panel"><h2>Contribuie la revista digitală</h2><p>Profesorii autentificați pot trimite materiale spre revizuire din Cont → Profilul meu. Contribuțiile sunt verificate înainte de publicare.</p><a class="alma-text-link" href="#revista">Descoperă revista</a><p class="alma-notice">Datele publice de contact vor fi adăugate în această secțiune.</p></div>`, 'magazine')
 ].join('');
 
 async function almaUserOrLogin() {
