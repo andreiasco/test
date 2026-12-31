@@ -1,27 +1,29 @@
 // Componentă de layout: literature-page.js
 const LITERATURE_HTML = `
 
-<div id="pagina-literatura" class="pagina alma-page">
+<div id="pagina-literatura" class="pagina alma-page alma-editorial-page">
 
 
 <section id="literatura">
-    <a class="alma-back" href="#elevi"> Biblioteca elevului</a>
-
-    <p class="alma-eyebrow">BIBLIOTECA DUPĂ AUTORI</p>
-    <h1 class="titlu">
-        Autori și operele lor
-    </h1>
-
-    <p class="subtitlu">
-        Descoperă autorii de poezie, proză și dramă, biografiile și resursele asociate operelor lor.
-    </p>
-
+    ${almaEditorialMasthead({
+        backHref: '#elevi',
+        backLabel: 'Biblioteca elevului',
+        kicker: 'BIBLIOTECA DUPĂ AUTORI · ARHIVĂ LITERARĂ',
+        title: 'Autori și operele lor',
+        lead: 'Descoperă autorii de poezie, proză și dramă, biografiile și resursele asociate operelor lor.',
+        ornament: 'book'
+    })}
+    <div class="book-genre-nav" role="navigation" aria-label="Genuri literare">
+        <button type="button" class="book-genre-pill" onclick="document.getElementById('poezie')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Poezie</button>
+        <button type="button" class="book-genre-pill" onclick="document.getElementById('proza')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Proză</button>
+        <button type="button" class="book-genre-pill" onclick="document.getElementById('teatru')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Dramă</button>
+    </div>
 </section>
 
 <section id="poezie">
 
-    <h2 class="book-genre-title">
-        <span class="alma-icon">${almaIcon('poetry')}</span>Poezie
+    <h2 class="book-genre-title editorial-section-title">
+        <span class="book-genre-icon">${almaIcon('poetry')}</span><span>Poezie</span>
     </h2>
 
     <p class="subtitlu">
@@ -38,8 +40,8 @@ const LITERATURE_HTML = `
 
 <section id="proza">
 
-    <h2 class="book-genre-title">
-        <span class="alma-icon">${almaIcon('prose')}</span>Proză
+    <h2 class="book-genre-title editorial-section-title">
+        <span class="book-genre-icon">${almaIcon('prose')}</span><span>Proză</span>
     </h2>
 
     <p class="subtitlu">
@@ -56,8 +58,8 @@ const LITERATURE_HTML = `
 
 <section id="teatru">
 
-    <h2 class="book-genre-title">
-        <span class="alma-icon">${almaIcon('drama')}</span>Dramă
+    <h2 class="book-genre-title editorial-section-title">
+        <span class="book-genre-icon">${almaIcon('drama')}</span><span>Dramă</span>
     </h2>
 
     <p class="subtitlu">
@@ -72,12 +74,16 @@ const LITERATURE_HTML = `
 </section>
 
 </div>
-<div id="pagina-carti" class="pagina alma-page">
+<div id="pagina-carti" class="pagina alma-page alma-editorial-page">
     <section id="carti">
-        <a class="alma-back" href="#elevi">Biblioteca elevului</a>
-        <p class="alma-eyebrow">BIBLIOTECA DUPĂ TITLU</p>
-        <h1 class="titlu">Opere literare</h1>
-        <p class="subtitlu">Proză, poezie și dramă, cu opere în ordine alfabetică în fiecare categorie. Alege un titlu pentru rezumate, analize și celelalte resurse disponibile.</p>
+        ${almaEditorialMasthead({
+            backHref: '#elevi',
+            backLabel: 'Biblioteca elevului',
+            kicker: 'BIBLIOTECA DUPĂ TITLU · ARHIVĂ LITERARĂ',
+            title: 'Opere literare',
+            lead: 'Proză, poezie și dramă, ordonate alfabetic. Selectează o operă pentru rezumate, analize literare și materiale asociate.',
+            ornament: 'book'
+        })}
         <div id="listaCarti" class="book-list"><p>Se încarcă operele...</p></div>
     </section>
 </div>

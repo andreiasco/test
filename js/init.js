@@ -1,6 +1,72 @@
 // INITIALIZARE
 // ======================================================
 
+let paginaActivaCurenta = null;
+let origineInapoiInAsteptare = null;
+const suprascrieriInapoi = new Map();
+
+function obtineInfoPaginaNavigare(paginaId) {
+    const etichete = {
+        "pagina-acasa": { hash: "#acasa", label: "Acasă" },
+        "pagina-elevi": { hash: "#elevi", label: "Biblioteca elevului" },
+        "pagina-profesori": { hash: "#profesori", label: "Biblioteca profesorului" },
+        "pagina-scoala-altfel": { hash: "#scoala-altfel", label: "Școala Altfel" },
+        "pagina-profesor-ai": { hash: "#profesor-ai", label: "Profesor AI" },
+        "pagina-abonamente": { hash: "#abonamente", label: "Acces la biblioteci" },
+        "pagina-ajutor": { hash: "#ajutor", label: "Cum folosești EDU ALMA" },
+        "pagina-contact": { hash: "#contact", label: "Contribuții la revistă" },
+        "pagina-limba": { hash: "#limba", label: "Limba română" },
+        "pagina-literatura": { hash: "#literatura", label: "Autori" },
+        "pagina-carti": { hash: "#carti", label: "Opere literare" },
+        "pagina-quiz": { hash: "#jocuri", label: "Jocuri și quiz-uri" },
+        "pagina-harta": { hash: "#harta", label: "Harta literară" },
+        "pagina-revista": { hash: "#revista", label: "Reviste digitale" },
+        "pagina-numere-publicate": { hash: "#numere-publicate", label: "Numere publicate" },
+        "pagina-informatii-adeverinte": { hash: "#informatii-adeverinte", label: "Adeverințe de publicare" },
+        "pagina-reguli-publicare": { hash: "#reguli-publicare", label: "Regulament editorial" }
+    };
+    if (etichete[paginaId]) return etichete[paginaId];
+    const key = String(paginaId || "").replace(/^pagina-/, "");
+    const collections = typeof EDUCATION_COLLECTIONS !== "undefined" ? EDUCATION_COLLECTIONS : [];
+    const fisePages = typeof FISE_GIMNAZIU_CONFIG !== "undefined" ? FISE_GIMNAZIU_CONFIG.pages : [];
+    const gasit = [...collections, ...fisePages].find(item => item.key === key);
+    if (gasit) return { hash: `#${gasit.key}`, label: gasit.title };
+    const paginaEl = document.getElementById?.(paginaId);
+    const titlu = paginaEl?.querySelector?.(".editorial-title")?.textContent?.trim();
+    if (titlu && key) return { hash: `#${key}`, label: titlu };
+    return { hash: "#acasa", label: "Acasă" };
+}
+
+function seteazaOrigineNavigare(origine) {
+    origineInapoiInAsteptare = origine ? { ...origine, ts: Date.now() } : null;
+}
+
+if (typeof window !== "undefined") {
+    window.obtineInfoPaginaNavigare = obtineInfoPaginaNavigare;
+    window.seteazaOrigineNavigare = seteazaOrigineNavigare;
+}
+
+function actualizeazaButonInapoi(paginaEl, paginaId) {
+    const backLink = paginaEl?.querySelector?.(".editorial-back");
+    if (!backLink) return;
+    if (!backLink.dataset) backLink.dataset = {};
+    if (!backLink.dataset.defaultBackHref) {
+        backLink.dataset.defaultBackHref = backLink.getAttribute?.("href") || "#acasa";
+        backLink.dataset.defaultBackLabel = (backLink.textContent || "").trim();
+    }
+    const override = suprascrieriInapoi.get(paginaId);
+    if (override && override.hash && override.label) {
+        backLink.setAttribute?.("href", override.hash);
+        backLink.textContent = `← ${override.label}`;
+        if (override.regionKey) backLink.dataset.dynamicBackRegion = override.regionKey;
+        else delete backLink.dataset.dynamicBackRegion;
+    } else {
+        backLink.setAttribute?.("href", backLink.dataset.defaultBackHref);
+        backLink.textContent = backLink.dataset.defaultBackLabel;
+        delete backLink.dataset.dynamicBackRegion;
+    }
+}
+
 function afiseazaPagina(hash = window.location.hash) {
 
     const ancora = hash.replace("#", "") || "acasa";
@@ -56,6 +122,43 @@ function afiseazaPagina(hash = window.location.hash) {
         : ancora.startsWith('autor-')
             ? 'pagina-literatura'
             : (pagini[ancora] || "pagina-acasa");
+
+    const paginaAnterioara = paginaActivaCurenta;
+    const origineBruta = origineInapoiInAsteptare;
+    origineInapoiInAsteptare = null;
+    const origine = origineBruta && (!origineBruta.ts || (Date.now() - origineBruta.ts) < 1500) ? origineBruta : null;
+
+    if (paginaAnterioara && paginaAnterioara !== paginaId) {
+        if (typeof inchideAutorPopup === "function") inchideAutorPopup();
+        if (paginaId === "pagina-acasa") {
+            suprascrieriInapoi.clear();
+        } else if (origine?.isBack) {
+            suprascrieriInapoi.delete(paginaAnterioara);
+        } else if (origine?.isReset) {
+            suprascrieriInapoi.clear();
+            if (paginaAnterioara === "pagina-acasa" && ["pagina-quiz", "pagina-revista"].includes(paginaId)) {
+                suprascrieriInapoi.set(paginaId, { fromPageId: "pagina-acasa", hash: "#acasa", label: "Acasă" });
+            }
+        } else if (origine?.fromPageId && origine.fromPageId !== paginaId && origine.hash && origine.label) {
+            if (suprascrieriInapoi.get(origine.fromPageId)?.fromPageId === paginaId) {
+                suprascrieriInapoi.delete(origine.fromPageId);
+            }
+            suprascrieriInapoi.set(paginaId, {
+                fromPageId: origine.fromPageId,
+                hash: origine.hash,
+                label: origine.label,
+                regionKey: origine.regionKey || ""
+            });
+        } else {
+            const overrideAnterior = suprascrieriInapoi.get(paginaAnterioara);
+            const overrideTargetId = overrideAnterior?.fromPageId || pagini[(overrideAnterior?.hash || "").replace(/^#/, "")];
+            if (overrideAnterior && (overrideTargetId === paginaId || overrideAnterior.hash === `#${ancora}`)) {
+                suprascrieriInapoi.delete(paginaAnterioara);
+            }
+        }
+    }
+    paginaActivaCurenta = paginaId;
+
     if (paginaId === "pagina-quiz") window.QuizLeaderboard?.refresh?.();
     const esteRutaPrincipala = [
         "acasa", "elevi", "profesori", "scoala-altfel", "jocuri", "profesor-ai", "abonamente", "ajutor", "contact",
@@ -74,9 +177,14 @@ function afiseazaPagina(hash = window.location.hash) {
             pagina.querySelectorAll?.('details[open]').forEach(details => {
                 details.open = false;
             });
+        } else {
+            actualizeazaButonInapoi(pagina, paginaId);
         }
         pagina.classList.toggle('activ', active);
     });
+    if (paginaId === "pagina-harta" && origine?.isBack && origine.regionKey && typeof window.reselecteazaRegiuneHarta === "function") {
+        window.requestAnimationFrame(() => window.reselecteazaRegiuneHarta(origine.regionKey));
+    }
     document.querySelectorAll('nav details[open]').forEach(menu => { menu.open = false; });
 
     document.querySelectorAll('.nav-links a').forEach(link => {
@@ -114,6 +222,36 @@ function afiseazaPagina(hash = window.location.hash) {
 }
 
 window.addEventListener("hashchange", () => afiseazaPagina());
+document.addEventListener("click", event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target?.closest?.('a[href^="#"]');
+    if (!link) return;
+    const href = link.getAttribute("href") || "";
+    if (link.matches(".editorial-back")) {
+        seteazaOrigineNavigare({
+            isBack: true,
+            regionKey: link.dataset?.dynamicBackRegion || ""
+        });
+        return;
+    }
+    if (href === window.location.hash) return;
+    if (link.closest("nav, footer")) {
+        seteazaOrigineNavigare({
+            isReset: true,
+            fromPageId: paginaActivaCurenta
+        });
+        return;
+    }
+    const activePage = link.closest(".pagina.activ");
+    if (activePage && activePage.id) {
+        const info = obtineInfoPaginaNavigare(activePage.id);
+        seteazaOrigineNavigare({
+            fromPageId: activePage.id,
+            hash: info.hash,
+            label: info.label
+        });
+    }
+}, true);
 afiseazaPagina();
 
 incarcaAutori();

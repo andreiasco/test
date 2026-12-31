@@ -1,15 +1,23 @@
 // Componentă de layout: quiz-page.js
 const QUIZ_HTML = `
-<div id="pagina-quiz" class="pagina">
+<div id="pagina-quiz" class="pagina alma-page alma-editorial-page">
 <section id="quiz">
     <span id="jocuri" aria-hidden="true"></span>
-    <div class="quiz-page-heading">
-        <span class="quiz-page-icon" aria-hidden="true">🏰</span>
-        <div>
-            <h2 class="titlu">Jocuri și quiz-uri</h2>
-            <p class="subtitlu">Alege răspunsul în aventura 3D, descoperă cuvinte, pune-le în ordine sau joacă Adevărat / Fals.</p>
+    <header class="editorial-masthead books-masthead quiz-page-heading">
+        <div class="editorial-masthead-inner books-masthead-inner">
+            <a class="alma-back editorial-back books-back" href="#elevi">← Biblioteca elevului</a>
+            <p class="editorial-kicker books-kicker">EXERSEAZĂ INTERACTIV · AVENTURI &amp; QUIZ-URI</p>
+            <h1 class="titlu editorial-title books-title">Jocuri și quiz-uri</h1>
+            <p class="subtitlu editorial-lead books-lead">Alege răspunsul în aventura 3D, descoperă cuvinte, pune-le în ordine sau joacă Adevărat / Fals.</p>
         </div>
-    </div>
+        <svg class="editorial-masthead-ornament books-masthead-ornament" viewBox="0 0 220 180" fill="none" aria-hidden="true">
+            <circle cx="132" cy="90" r="76" stroke="currentColor" stroke-width="0.9" stroke-dasharray="3 5"/>
+            <circle cx="132" cy="90" r="58" stroke="currentColor" stroke-width="0.8"/>
+            <path d="M132 22v14M132 144v14M64 90h14M186 90h14" stroke="currentColor" stroke-width="0.9"/>
+            <path d="M102 64h60v54h-60V64Zm0 14h60M116 64v-10h10v10m12 0v-10h10v10M124 118V96a8 8 0 0 1 16 0v22" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/>
+            <path d="M132 42l4 6-4 6-4-6 4-6Z" fill="currentColor" fill-opacity="0.45"/>
+        </svg>
+    </header>
 
     <div id="interactive" class="quizuri quiz-interactive-section">
         <div id="quizInteractiveLista" class="interactive-quiz-list">

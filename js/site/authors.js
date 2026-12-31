@@ -138,19 +138,19 @@ function randareResurseOpera(opera) {
 
                 if (areLinkFilm) {
                     butoane += `
-                        <a class="opera-link" href="${escapeHTML(linkFilmSigur)}" target="_blank" rel="noopener noreferrer">🎬 Film (filă nouă)</a>
+                        <a class="opera-link" href="${escapeHTML(linkFilmSigur)}" target="_blank" rel="noopener noreferrer">🎬 Film</a>
                     `;
                 }
 
                 if (areLinkAudiobook) {
                     butoane += `
-                        <a class="opera-link" href="${escapeHTML(linkAudiobookSigur)}" target="_blank" rel="noopener noreferrer">🎧 Audiobook (filă nouă)</a>
+                        <a class="opera-link" href="${escapeHTML(linkAudiobookSigur)}" target="_blank" rel="noopener noreferrer">🎧 Audiobook</a>
                     `;
                 }
 
                 if (areLinkTestLectura) {
                     butoane += `
-                        <a class="opera-link" href="${escapeHTML(linkTestLecturaSigur)}" target="_blank" rel="noopener noreferrer">📝 Test de lectură (filă nouă)</a>
+                        <a class="opera-link" href="${escapeHTML(linkTestLecturaSigur)}" target="_blank" rel="noopener noreferrer">📝 Test de lectură</a>
                     `;
                 }
 
@@ -468,19 +468,38 @@ function randareBibliotecaCarti(autori, opere) {
     });
     const labels = { proza: 'Proză', poezie: 'Poezie', teatru: 'Dramă', alte: 'Alte opere' };
     const icons = { proza: 'prose', poezie: 'poetry', teatru: 'drama', alte: 'book' };
-    list.innerHTML = Object.entries(labels).filter(([key]) => groups.has(key)).map(([key, label]) => {
-        const cards = groups.get(key).map(opera => {
-        const autor = authors.get(String(opera.autor_id));
-        const resources = randareResurseOpera(opera);
-        const id = 'carte-' + encodeURIComponent(String(opera.id));
-        return `<article class="alma-feature-panel book-card" id="${escapeHTML(id)}" tabindex="-1">
-            <h3>${escapeHTML(opera.titlu)}</h3>
-            <p class="book-author">${escapeHTML(autor?.nume || 'Autor neprecizat')}</p>
-            ${resources || '<p>Nu sunt încă disponibile resurse pentru această operă.</p>'}
-            ${autor ? `<details class="book-author-info"><summary>Despre autor</summary>${autor.poza ? `<img src="${escapeHTML(autor.poza)}" alt="${escapeHTML(autor.nume)}" loading="lazy">` : ''}<p>${escapeHTML(autor.descriere || 'Nu există încă o descriere pentru acest autor.')}</p></details>` : ''}
-        </article>`;
+    const visibleGenres = Object.entries(labels).filter(([key]) => groups.has(key));
+    const genreNav = visibleGenres.length > 1
+        ? `<div class="book-genre-nav" role="navigation" aria-label="Categorii opere literare">${visibleGenres.map(([key, label]) => `<button type="button" class="book-genre-pill" onclick="document.getElementById('carti-gen-${key}')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">${label} <span>${groups.get(key).length}</span></button>`).join('')}</div>`
+        : '';
+    list.innerHTML = (genreNav + visibleGenres.map(([key, label]) => {
+        const works = groups.get(key);
+        const cards = works.map(opera => {
+            const autor = authors.get(String(opera.autor_id));
+            const resources = randareResurseOpera(opera);
+            const safeUrl = value => typeof sanitizeazaUrlExtern === 'function' ? sanitizeazaUrlExtern(value) : '';
+            const resourceCount = [
+                opera.pdf, opera.pdf_analiza_literara, opera.pdf_valori_morale,
+                opera.pdf_caracterizare, opera.rezumat_word, opera.personaje_instagram,
+                safeUrl(opera.link_film), safeUrl(opera.link_audiobook), safeUrl(opera.link_test_lectura)
+            ].filter(Boolean).length;
+            const id = 'carte-' + encodeURIComponent(String(opera.id));
+            return `<article class="alma-feature-panel book-card" id="${escapeHTML(id)}" tabindex="-1">
+                <div class="book-card-header">
+                    <h3>${escapeHTML(opera.titlu)}</h3>
+                    <div class="book-card-meta">
+                        <p class="book-author">${escapeHTML(autor?.nume || 'Autor neprecizat')}</p>
+                        ${resourceCount ? `<span class="book-resource-meta">${resourceCount === 1 ? '1 resursă' : `${resourceCount} resurse`}</span>` : ''}
+                    </div>
+                </div>
+                <div class="book-card-body">
+                    ${resources || '<p class="book-empty-resources">Nu sunt încă disponibile resurse pentru această operă.</p>'}
+                    ${autor ? `<details class="book-author-info"><summary>Despre autor</summary><div class="book-author-bio">${autor.poza ? `<img src="${escapeHTML(autor.poza)}" alt="${escapeHTML(autor.nume)}" loading="lazy" onerror="this.style.display='none';">` : ''}<p>${escapeHTML(autor.descriere || 'Nu există încă o descriere pentru acest autor.')}</p></div></details>` : ''}
+                </div>
+            </article>`;
         }).join('');
-        return `<div class="book-genre" role="region" aria-labelledby="carti-gen-${key}"><h2 id="carti-gen-${key}" class="book-genre-title"><span class="alma-icon">${almaIcon(icons[key])}</span>${label}</h2><div class="book-list">${cards}</div></div>`;
-    }).join('') || '<p>Momentan nu există cărți disponibile.</p>';
+        const countLabel = works.length === 1 ? '1 operă' : `${works.length} opere`;
+        return `<div class="book-genre" role="region" aria-labelledby="carti-gen-${key}"><h2 id="carti-gen-${key}" class="book-genre-title"><span class="book-genre-icon">${almaIcon(icons[key])}</span><span>${label}</span><span class="book-genre-count">${countLabel}</span></h2><div class="book-list">${cards}</div></div>`;
+    }).join('')) || '<p>Momentan nu există cărți disponibile.</p>';
     deschideCarteaDinRuta();
 }

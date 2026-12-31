@@ -1,0 +1,1273 @@
+/* EDU ALMA: Unified editorial archive styling across Elevi, Profesori, and sub-pages.
+   Preserves the EDU ALMA navy/gold/ivory palette and scales cleanly on desktop, mobile, and dark mode. */
+
+.alma-editorial-page > section {
+    max-width: 1120px;
+}
+
+/* ======================================================
+   SHARED EDITORIAL MASTHEAD
+   ====================================================== */
+.alma-editorial-page .editorial-masthead,
+#pagina-quiz .editorial-masthead.quiz-page-heading {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    padding: 30px 36px 28px;
+    margin: 0 0 24px;
+    border-radius: 4px;
+    border: 1px solid #d7b66f45;
+    border-bottom: 3px solid var(--alma-gold);
+    background:
+        radial-gradient(ellipse at 90% 24%, #264878 0%, transparent 56%),
+        radial-gradient(circle at 12% 100%, rgba(215, 182, 111, .09) 0%, transparent 45%),
+        linear-gradient(125deg, var(--navy-deep), #183258);
+    color: #fff;
+    text-align: left;
+}
+.alma-editorial-page .editorial-masthead::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(230, 202, 142, .16);
+    border-radius: 2px;
+    pointer-events: none;
+}
+.alma-editorial-page .editorial-masthead-inner {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+}
+.alma-editorial-page .editorial-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #c5d3e6;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    margin: 0 0 18px;
+    text-decoration: none;
+    transition: color .18s ease;
+}
+.alma-editorial-page .editorial-back:hover {
+    color: var(--alma-gold);
+}
+.alma-editorial-page .editorial-kicker {
+    margin: 0 0 8px;
+    color: var(--alma-gold);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+}
+.alma-editorial-page .editorial-title {
+    margin: 0 0 10px;
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: clamp(28px, 3.6vw, 40px);
+    font-weight: 700;
+    letter-spacing: -.015em;
+    line-height: 1.18;
+    color: #fff;
+    text-align: left;
+}
+.alma-editorial-page .editorial-lead {
+    margin: 0;
+    max-width: 640px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #ccd8e8;
+    text-align: left;
+}
+.alma-editorial-page .editorial-masthead-ornament {
+    position: absolute;
+    right: 24px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 210px;
+    height: 172px;
+    color: var(--alma-gold);
+    opacity: .22;
+    pointer-events: none;
+}
+
+/* ======================================================
+   SHARED EDITORIAL SECTION DIVIDERS & INDEX TABS
+   ====================================================== */
+.alma-editorial-page .editorial-section-title,
+#pagina-limba .limba-clasa h2 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--line);
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--navy);
+    text-align: left;
+    scroll-margin-top: calc(var(--site-nav-height) + 18px);
+}
+.alma-editorial-page .editorial-section-title::before,
+#pagina-limba .limba-clasa h2::before {
+    content: "";
+    position: absolute;
+    left: 60px;
+    bottom: -3px;
+    width: 5px;
+    height: 5px;
+    background: var(--alma-gold);
+    transform: rotate(45deg);
+}
+.alma-editorial-page .editorial-section-title::after,
+#pagina-limba .limba-clasa h2::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 54px;
+    height: 2px;
+    background: var(--alma-gold);
+}
+body.dark .alma-editorial-page .editorial-section-title,
+body.dark #pagina-limba .limba-clasa h2 {
+    color: #edf3f9;
+}
+
+.alma-editorial-page .book-genre-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+}
+body:is(.dark, :not(.dark)) .alma-editorial-page .book-genre-nav button.book-genre-pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin-bottom: -1px;
+    transition: color .18s ease, border-color .18s ease;
+}
+body:is(.dark, :not(.dark)) .alma-editorial-page .book-genre-nav button.book-genre-pill:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: transparent;
+    color: var(--navy);
+    border-color: transparent;
+    border-bottom-color: var(--accent-gold);
+}
+body.dark .alma-editorial-page .book-genre-nav button.book-genre-pill {
+    background: transparent;
+    color: #b7c7d6;
+}
+body.dark .alma-editorial-page .book-genre-nav button.book-genre-pill:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: transparent;
+    color: #edf3f9;
+    border-color: transparent;
+    border-bottom-color: var(--accent-gold);
+}
+
+/* ======================================================
+   HUBS & CATEGORY ACCORDIONS (ELEVI, PROFESORI, REVISTE, JOCURI)
+   ====================================================== */
+.alma-editorial-page .alma-category-list,
+#pagina-quiz #quizInteractiveLista {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+    counter-reset: category-folio;
+}
+.alma-editorial-page .alma-category-list > :is(p, .alma-notice),
+#pagina-quiz #quizInteractiveLista > :is(p, .quiz-empty, .alma-notice) {
+    grid-column: 1 / -1;
+}
+.alma-editorial-page .alma-magazine-menu {
+    max-width: none;
+    margin: 0;
+}
+.alma-editorial-page .alma-category {
+    position: relative;
+    counter-increment: category-folio;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1px 3px rgba(14, 35, 67, .05);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+.alma-editorial-page .alma-category::before {
+    content: counter(category-folio, decimal-leading-zero);
+    position: absolute;
+    top: 14px;
+    right: 54px;
+    font-family: Georgia, 'Cambria', serif;
+    font-size: 12px;
+    font-style: italic;
+    letter-spacing: .04em;
+    color: var(--alma-muted);
+    opacity: .5;
+    pointer-events: none;
+    transition: color .18s ease, opacity .18s ease;
+}
+.alma-editorial-page .alma-category::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 10px;
+    height: 10px;
+    border-top: 1px solid transparent;
+    border-right: 1px solid transparent;
+    pointer-events: none;
+    transition: border-color .18s ease;
+}
+.alma-editorial-page .alma-category[open],
+.alma-editorial-page .alma-category:has(> summary:focus-visible) {
+    border-color: var(--accent-gold);
+    border-left-color: var(--alma-gold);
+    box-shadow: 0 8px 22px rgba(14, 35, 67, .08);
+}
+.alma-editorial-page .alma-category[open]::before,
+.alma-editorial-page .alma-category:has(> summary:focus-visible)::before {
+    color: #9e7f3a;
+    opacity: .95;
+}
+.alma-editorial-page .alma-category[open]::after,
+.alma-editorial-page .alma-category:has(> summary:focus-visible)::after {
+    border-top-color: var(--alma-gold);
+    border-right-color: var(--alma-gold);
+}
+@media (hover: hover) {
+    .alma-editorial-page .alma-category:hover {
+        border-color: var(--accent-gold);
+        border-left-color: var(--alma-gold);
+        box-shadow: 0 6px 18px rgba(14, 35, 67, .07);
+    }
+    .alma-editorial-page .alma-category:hover::before {
+        color: #9e7f3a;
+        opacity: .95;
+    }
+    .alma-editorial-page .alma-category:hover::after {
+        border-top-color: var(--alma-gold);
+        border-right-color: var(--alma-gold);
+    }
+}
+.alma-editorial-page .alma-category > summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+    list-style: none;
+}
+.alma-editorial-page .alma-category > summary:focus-visible {
+    outline: 2px solid var(--alma-gold);
+    outline-offset: -2px;
+}
+.alma-editorial-page .alma-category > summary .alma-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 4px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--navy);
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+.alma-editorial-page .alma-category > summary .alma-icon svg {
+    width: 21px;
+    height: 21px;
+}
+.alma-editorial-page .alma-category[open] > summary .alma-icon {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--alma-gold);
+}
+@media (hover: hover) {
+    .alma-editorial-page .alma-category:hover > summary .alma-icon {
+        border-color: var(--alma-gold);
+    }
+}
+.alma-editorial-page .alma-category summary strong {
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    color: var(--navy);
+    padding-right: 48px;
+}
+.alma-editorial-page .alma-category summary small {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    padding-right: 24px;
+}
+.alma-editorial-page .alma-chevron {
+    font-size: 22px;
+    color: var(--alma-gold);
+    transition: transform .18s ease;
+}
+.alma-editorial-page .alma-submenu {
+    border-top: 1px solid var(--line);
+    padding: 4px 20px 8px;
+    background: var(--paper);
+}
+.alma-editorial-page .alma-resource {
+    padding: 14px 0;
+    gap: 12px 16px;
+    border-bottom: 1px solid var(--line);
+}
+.alma-editorial-page .alma-resource > div {
+    flex: 1 1 200px;
+}
+.alma-editorial-page .alma-resource:last-child {
+    border-bottom: 0;
+}
+.alma-editorial-page .alma-resource h3 {
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0 0 4px;
+}
+.alma-editorial-page .alma-resource p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+}
+.alma-editorial-page .alma-resource .alma-text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-decoration: none;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.alma-editorial-page .alma-resource .alma-text-link::after {
+    content: "→";
+    flex-shrink: 0;
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: .75;
+    transition: transform .16s ease, color .16s ease, opacity .16s ease;
+}
+.alma-editorial-page .alma-resource .alma-text-link:hover {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+    text-decoration: none;
+}
+.alma-editorial-page .alma-resource .alma-text-link:hover::after {
+    color: var(--alma-gold);
+    transform: translateX(3px);
+}
+.alma-editorial-page .alma-status {
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 5px 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.alma-editorial-page .literature-quote {
+    margin: 16px 0 8px;
+    padding: 20px 24px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--alma-gold);
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    text-align: left;
+}
+.alma-editorial-page .literature-quote blockquote p {
+    font-family: Georgia, 'Cambria', serif;
+    font-size: clamp(16px, 1.8vw, 19px);
+    color: var(--navy);
+}
+.alma-editorial-page .literature-quote figcaption {
+    margin-top: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #8a7340;
+}
+
+/* Dark mode for category accordions */
+body.dark .alma-editorial-page .alma-category {
+    border-left-color: #4d6f96;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 2px 6px rgba(0, 0, 0, .2);
+}
+body.dark .alma-editorial-page .alma-category::before { color: #8da5c0; }
+body.dark .alma-editorial-page .alma-category[open],
+body.dark .alma-editorial-page .alma-category:has(> summary:focus-visible) {
+    border-left-color: var(--alma-gold);
+}
+body.dark .alma-editorial-page .alma-category[open]::before { color: var(--alma-gold); }
+@media (hover: hover) {
+    body.dark .alma-editorial-page .alma-category:hover { border-left-color: var(--alma-gold); }
+    body.dark .alma-editorial-page .alma-category:hover::before { color: var(--alma-gold); }
+    body.dark .alma-editorial-page .alma-category:hover > summary .alma-icon { border-color: var(--alma-gold); }
+}
+body.dark .alma-editorial-page .alma-category > summary .alma-icon {
+    background: #142740;
+    border-color: var(--line);
+    color: var(--alma-gold);
+}
+body.dark .alma-editorial-page .alma-category[open] > summary .alma-icon {
+    background: #274469;
+    border-color: var(--alma-gold);
+}
+body.dark .alma-editorial-page .alma-category summary strong,
+body.dark .alma-editorial-page .alma-resource h3,
+body.dark .alma-editorial-page .literature-quote blockquote p {
+    color: #edf3f9;
+}
+body.dark .alma-editorial-page .literature-quote figcaption {
+    color: var(--alma-gold);
+}
+body.dark .alma-editorial-page .alma-resource .alma-text-link {
+    background: #142740;
+    border-color: var(--line);
+    color: #e4eef9;
+}
+body.dark .alma-editorial-page .alma-resource .alma-text-link::after {
+    color: #b7c9df;
+    opacity: .9;
+}
+body.dark .alma-editorial-page .alma-resource .alma-text-link:hover {
+    background: #274469;
+    border-color: var(--alma-gold);
+    color: #fff;
+}
+body.dark .alma-editorial-page .alma-resource .alma-text-link:hover::after {
+    color: var(--alma-gold);
+    opacity: 1;
+    transform: translateX(3px);
+}
+
+/* ======================================================
+   EDUCATION COLLECTIONS & GYMNASIUM SHEETS PAGES
+   ====================================================== */
+.alma-editorial-page .education-filters {
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--alma-gold);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(14, 35, 67, .04);
+}
+.alma-editorial-page .education-filters label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+}
+.alma-editorial-page .education-filters :is(input, select) {
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.alma-editorial-page .education-filters :is(input, select):focus {
+    outline: 2px solid var(--alma-gold);
+    outline-offset: 1px;
+    border-color: var(--alma-gold);
+    background: var(--surface);
+}
+body.dark .alma-editorial-page .education-filters :is(input, select) {
+    background: #142740;
+    color: #edf3f9;
+}
+.alma-editorial-page .editorial-count {
+    margin: 18px 0 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+}
+.alma-editorial-page .education-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    margin-top: 14px;
+    counter-reset: edu-folio;
+}
+.alma-editorial-page .education-list > .alma-notice,
+.alma-editorial-page .education-list > p {
+    grid-column: 1 / -1;
+}
+.alma-editorial-page .education-card {
+    position: relative;
+    counter-increment: edu-folio;
+    padding: 18px 20px 16px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1px 3px rgba(14, 35, 67, .05);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+.alma-editorial-page .education-card.fise-card-teorie { border-left-color: var(--navy); }
+.alma-editorial-page .education-card.fise-card-exercitii { border-left-color: var(--alma-gold); }
+.alma-editorial-page .education-card.fise-card-barem { border-left-color: #256141; }
+.alma-editorial-page .education-card::before {
+    content: counter(edu-folio, decimal-leading-zero);
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-family: Georgia, 'Cambria', serif;
+    font-size: 12px;
+    font-style: italic;
+    letter-spacing: .04em;
+    color: var(--alma-muted);
+    opacity: .48;
+    pointer-events: none;
+    transition: color .18s ease, opacity .18s ease;
+}
+.alma-editorial-page .education-card::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 10px;
+    height: 10px;
+    border-top: 1px solid transparent;
+    border-right: 1px solid transparent;
+    pointer-events: none;
+    transition: border-color .18s ease;
+}
+@media (hover: hover) {
+    .alma-editorial-page .education-card:hover {
+        border-color: #d7b66f90;
+        box-shadow: 0 6px 18px rgba(14, 35, 67, .07);
+    }
+    .alma-editorial-page .education-card:not(.fise-card):hover {
+        border-left-color: var(--alma-gold);
+    }
+    .alma-editorial-page .education-card:hover::before {
+        color: #9e7f3a;
+        opacity: .95;
+    }
+    .alma-editorial-page .education-card:hover::after {
+        border-top-color: var(--alma-gold);
+        border-right-color: var(--alma-gold);
+    }
+}
+.alma-editorial-page .education-card h2 {
+    margin: 0 0 8px;
+    padding-right: 30px;
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -.01em;
+    color: var(--navy);
+}
+.alma-editorial-page .education-card > p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.alma-editorial-page .fise-card-meta {
+    padding-right: 28px;
+    margin-bottom: 10px;
+    gap: 6px 8px;
+}
+.alma-editorial-page .fise-lesson-tag,
+.alma-editorial-page .fise-badge {
+    border-radius: 3px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.alma-editorial-page .education-facts > div {
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: 8px 12px;
+}
+.alma-editorial-page .education-facts dt {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.alma-editorial-page .education-answer {
+    border-radius: 4px;
+    padding: 12px 14px;
+    background: var(--paper);
+}
+.alma-editorial-page .education-answer summary {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--navy);
+}
+.alma-editorial-page .education-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+body:is(.dark, :not(.dark)) .alma-editorial-page :is(.education-actions .opera-btn, .education-actions .opera-link, .fise-load-more-wrap .fise-load-more, .fise-load-more) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 13px;
+    min-height: 38px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.4;
+    text-align: left;
+    overflow-wrap: anywhere;
+    transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.alma-editorial-page .fise-card .education-actions :is(.opera-btn, .opera-link) {
+    width: 100%;
+}
+.alma-editorial-page .education-actions :is(.opera-btn, .opera-link)::after {
+    content: "→";
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-left: 4px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: .75;
+    transition: transform .16s ease, opacity .16s ease, color .16s ease;
+}
+body:is(.dark, :not(.dark)) .alma-editorial-page :is(.education-actions .opera-btn, .education-actions .opera-link, .fise-load-more-wrap .fise-load-more, .fise-load-more):hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+.alma-editorial-page .education-actions :is(.opera-btn, .opera-link):hover::after {
+    color: var(--alma-gold);
+    opacity: 1;
+    transform: translateX(3px);
+}
+body.dark .alma-editorial-page .education-card {
+    border-left-color: #4d6f96;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 2px 6px rgba(0, 0, 0, .2);
+}
+body.dark .alma-editorial-page .education-card.fise-card-teorie { border-left-color: #6fa0db; }
+body.dark .alma-editorial-page .education-card.fise-card-exercitii { border-left-color: var(--alma-gold); }
+body.dark .alma-editorial-page .education-card.fise-card-barem { border-left-color: #5bb07d; }
+body.dark .alma-editorial-page .education-card::before { color: #8da5c0; }
+@media (hover: hover) {
+    body.dark .alma-editorial-page .education-card:not(.fise-card):hover { border-left-color: var(--alma-gold); }
+    body.dark .alma-editorial-page .education-card:hover::before { color: var(--alma-gold); opacity: .95; }
+}
+body.dark .alma-editorial-page .education-card h2,
+body.dark .alma-editorial-page .education-answer summary { color: #edf3f9; }
+body.dark .alma-editorial-page :is(.education-actions .opera-btn, .education-actions .opera-link, .fise-load-more-wrap .fise-load-more, .fise-load-more) {
+    background: #142740;
+    border-color: var(--line);
+    color: #e4eef9;
+}
+body.dark .alma-editorial-page .education-actions :is(.opera-btn, .opera-link)::after {
+    color: #b7c9df;
+    opacity: .9;
+}
+body.dark .alma-editorial-page :is(.education-actions .opera-btn, .education-actions .opera-link, .fise-load-more-wrap .fise-load-more, .fise-load-more):hover:not(:disabled):not([aria-disabled="true"]) {
+    background: #274469;
+    border-color: var(--alma-gold);
+    color: #fff;
+}
+body.dark .alma-editorial-page .education-actions :is(.opera-btn, .opera-link):hover::after {
+    color: var(--alma-gold);
+    opacity: 1;
+    transform: translateX(3px);
+}
+
+/* ======================================================
+   AUTHORS PAGE (#pagina-literatura)
+   ====================================================== */
+#pagina-literatura > section:not(#literatura) {
+    margin-top: 24px;
+    margin-bottom: 36px;
+}
+#pagina-literatura :is(#poezie, #proza, #teatru) .subtitlu {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+#pagina-literatura .cards:not(#literatura .cards):is(#poezieCards, #prozaCards, #teatruCards) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    counter-reset: author-folio;
+    gap: 16px;
+}
+#pagina-literatura .cards:not(#literatura .cards):is(#poezieCards, #prozaCards, #teatruCards) > p {
+    grid-column: 1 / -1;
+}
+#pagina-literatura .card.autor {
+    position: relative;
+    counter-increment: author-folio;
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 14px 16px;
+    align-items: start;
+    align-self: start;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1px 3px rgba(14, 35, 67, .05);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+#pagina-literatura .autor > .portret {
+    width: 92px;
+    height: 110px;
+    margin: 0;
+}
+#pagina-literatura .autor-descriere {
+    min-width: 0;
+}
+#pagina-literatura .autor > .opera-list {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+}
+#pagina-literatura .card.autor::before {
+    content: counter(author-folio, decimal-leading-zero);
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    font-family: Georgia, 'Cambria', serif;
+    font-size: 12px;
+    font-style: italic;
+    letter-spacing: .04em;
+    color: var(--alma-muted);
+    opacity: .5;
+    pointer-events: none;
+    transition: color .18s ease, opacity .18s ease;
+}
+#pagina-literatura .card.autor::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 10px;
+    height: 10px;
+    border-top: 1px solid transparent;
+    border-right: 1px solid transparent;
+    pointer-events: none;
+    transition: border-color .18s ease;
+}
+@media (hover: hover) {
+    #pagina-literatura .card.autor:hover {
+        border-color: #d7b66f90;
+        border-left-color: var(--alma-gold);
+        box-shadow: 0 6px 18px rgba(14, 35, 67, .07);
+    }
+    #pagina-literatura .card.autor:hover::before { color: #9e7f3a; opacity: .95; }
+    #pagina-literatura .card.autor:hover::after {
+        border-top-color: var(--alma-gold);
+        border-right-color: var(--alma-gold);
+    }
+}
+#pagina-literatura .portret {
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+}
+#pagina-literatura .autor-nume {
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    padding-right: 34px;
+}
+#pagina-literatura .opera-titlu {
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: 15px;
+    font-weight: 700;
+}
+#pagina-literatura .opera-resurse {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+#pagina-literatura .opera-resurse :is(.opera-btn, .opera-link) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 9px;
+    padding: 9px 12px;
+    min-height: 38px;
+    border-radius: 3px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--navy);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+#pagina-literatura .opera-resurse :is(.opera-btn, .opera-link)::after {
+    content: "→";
+    flex-shrink: 0;
+    margin-left: auto;
+    padding-left: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    opacity: .75;
+    transition: transform .16s ease, opacity .16s ease, color .16s ease;
+}
+#pagina-literatura .opera-resurse :is(.opera-btn, .opera-link):hover {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+#pagina-literatura .opera-resurse :is(.opera-btn, .opera-link):hover .site-inline-icon,
+#pagina-literatura .opera-resurse :is(.opera-btn, .opera-link):hover::after {
+    color: var(--alma-gold);
+    opacity: 1;
+}
+#pagina-literatura .opera-resurse :is(.opera-btn, .opera-link):hover::after {
+    transform: translateX(3px);
+}
+body.dark #pagina-literatura .card.autor { border-left-color: #4d6f96; }
+body.dark #pagina-literatura .card.autor::before { color: #8da5c0; }
+@media (hover: hover) {
+    body.dark #pagina-literatura .card.autor:hover { border-left-color: var(--alma-gold); }
+    body.dark #pagina-literatura .card.autor:hover::before { color: var(--alma-gold); opacity: .95; }
+}
+body.dark #pagina-literatura .opera-resurse :is(.opera-btn, .opera-link) {
+    background: #142740;
+    border-color: var(--line);
+    color: #e4eef9;
+}
+body.dark #pagina-literatura .opera-resurse :is(.opera-btn, .opera-link) .site-inline-icon {
+    color: var(--alma-gold);
+}
+body.dark #pagina-literatura .opera-resurse :is(.opera-btn, .opera-link)::after {
+    color: #b7c9df;
+    opacity: .9;
+}
+body.dark #pagina-literatura .opera-resurse :is(.opera-btn, .opera-link):hover {
+    background: #274469;
+    border-color: var(--alma-gold);
+    color: #fff;
+}
+body.dark #pagina-literatura .opera-resurse :is(.opera-btn, .opera-link):hover::after {
+    color: var(--alma-gold);
+    opacity: 1;
+    transform: translateX(3px);
+}
+
+/* ======================================================
+   LANGUAGE PAGE (#pagina-limba)
+   ====================================================== */
+#pagina-limba .clase-limba-selectie {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 8px;
+}
+#pagina-limba .clasa-limba-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px 18px;
+    text-align: left;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(14, 35, 67, .05);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+@media (hover: hover) {
+    #pagina-limba .clasa-limba-box:hover {
+        transform: none;
+        border-color: #d7b66f90;
+        border-left-color: var(--alma-gold);
+        box-shadow: 0 6px 18px rgba(14, 35, 67, .07);
+    }
+    #pagina-limba .clasa-limba-box:hover .icon {
+        background: var(--navy);
+        border-color: var(--navy);
+        color: var(--alma-gold);
+    }
+}
+#pagina-limba .clasa-limba-box .icon {
+    width: 44px;
+    height: 44px;
+    margin: 0 0 14px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--navy);
+    font-family: Georgia, 'Cambria', serif;
+    font-size: 18px;
+    font-weight: 700;
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+#pagina-limba .clasa-limba-box h3 {
+    margin: 0 0 6px;
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: 18px;
+    color: var(--navy);
+}
+#pagina-limba .clasa-limba-box p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+}
+#pagina-limba #limbaClase {
+    max-width: 1120px;
+    margin: 0 auto 48px;
+    padding: 0 20px;
+}
+#pagina-limba .limba-clasa {
+    margin-top: 34px;
+    scroll-margin-top: calc(var(--site-nav-height) + 18px);
+}
+#pagina-limba .limba-clasa-descriere {
+    border-bottom: 0;
+    padding-bottom: 0;
+    margin: 0 0 16px;
+    font-size: 14px;
+    text-align: left;
+}
+#pagina-limba .capitole-limba {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    counter-reset: chapter-folio;
+}
+#pagina-limba .capitol-limba {
+    position: relative;
+    counter-increment: chapter-folio;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), 0 1px 3px rgba(14, 35, 67, .05);
+    transition: border-color .18s ease, box-shadow .18s ease;
+}
+#pagina-limba .capitol-limba::before {
+    content: counter(chapter-folio, decimal-leading-zero);
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    font-family: Georgia, 'Cambria', serif;
+    font-size: 12px;
+    font-style: italic;
+    color: var(--alma-muted);
+    opacity: .5;
+    pointer-events: none;
+    transition: color .18s ease, opacity .18s ease;
+}
+#pagina-limba .capitol-limba::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 10px;
+    height: 10px;
+    border-top: 1px solid transparent;
+    border-right: 1px solid transparent;
+    pointer-events: none;
+    transition: border-color .18s ease;
+}
+@media (hover: hover) {
+    #pagina-limba .capitol-limba:hover {
+        border-color: #d7b66f90;
+        border-left-color: var(--alma-gold);
+        box-shadow: 0 6px 18px rgba(14, 35, 67, .07);
+    }
+    #pagina-limba .capitol-limba:hover::before { color: #9e7f3a; opacity: .95; }
+    #pagina-limba .capitol-limba:hover::after {
+        border-top-color: var(--alma-gold);
+        border-right-color: var(--alma-gold);
+    }
+}
+#pagina-limba .capitol-limba h4 {
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    font-size: 19px;
+    padding-right: 34px;
+    margin-bottom: 14px;
+    color: var(--navy);
+}
+#pagina-limba .materiale-limba {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 12px;
+}
+#pagina-limba .materiale-limba > p {
+    grid-column: 1 / -1;
+}
+#pagina-limba .material-limba {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 15px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--paper);
+}
+#pagina-limba .material-limba > div:first-child {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+body.dark #pagina-limba .material-limba {
+    background: #142740;
+    border-color: var(--line);
+}
+#pagina-limba .material-limba-actions .opera-btn {
+    padding: 8px 13px;
+    min-height: 36px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 650;
+}
+#pagina-limba .material-limba-actions .opera-btn:not(.is-complete) {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--navy);
+}
+#pagina-limba .material-limba-actions .material-progress-btn.is-complete {
+    border: 1px solid var(--alma-gold);
+    background: var(--navy);
+    color: #fff;
+    box-shadow: inset 0 -2px 0 var(--alma-gold);
+}
+#pagina-limba .material-limba-actions .opera-btn:hover:not(:disabled) {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+body.dark #pagina-limba .clasa-limba-box,
+body.dark #pagina-limba .capitol-limba {
+    border-left-color: #4d6f96;
+}
+body.dark #pagina-limba .capitol-limba::before {
+    color: #8da5c0;
+}
+body.dark #pagina-limba .clasa-limba-box .icon {
+    background: #142740;
+    border-color: var(--line);
+    color: var(--alma-gold);
+}
+@media (hover: hover) {
+    body.dark #pagina-limba .clasa-limba-box:hover,
+    body.dark #pagina-limba .capitol-limba:hover {
+        border-left-color: var(--alma-gold);
+    }
+    body.dark #pagina-limba .clasa-limba-box:hover .icon {
+        background: #274469;
+        border-color: var(--alma-gold);
+        color: var(--alma-gold);
+    }
+    body.dark #pagina-limba .capitol-limba:hover::before {
+        color: var(--alma-gold);
+        opacity: .95;
+    }
+}
+body.dark #pagina-limba .clasa-limba-box h3,
+body.dark #pagina-limba .capitol-limba h4 {
+    color: #edf3f9;
+}
+body.dark #pagina-limba .material-limba-actions .opera-btn:not(.is-complete) {
+    background: #1b324e;
+    border-color: var(--line);
+    color: #e4eef9;
+}
+body.dark #pagina-limba .material-limba-actions .material-progress-btn.is-complete {
+    background: #274469;
+    border-color: var(--alma-gold);
+    color: #fff;
+    box-shadow: inset 0 -2px 0 var(--alma-gold);
+}
+body.dark #pagina-limba .material-limba-actions .opera-btn:hover:not(:disabled) {
+    background: #274469;
+    border-color: var(--alma-gold);
+    color: #fff;
+}
+
+/* ======================================================
+   QUIZ LIST SPACING & PUBLISHED MAGAZINES
+   ====================================================== */
+#pagina-quiz .quiz-type-list {
+    padding: 14px 16px;
+    gap: 12px;
+}
+#pagina-numere-publicate .revista-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+}
+#pagina-numere-publicate .revista-lista .card {
+    padding: 22px 24px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--navy);
+    border-radius: 4px;
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgba(14, 35, 67, .05);
+}
+#pagina-numere-publicate .revista-lista .card h3 {
+    font-family: Georgia, 'Cambria', 'Times New Roman', serif;
+    color: var(--navy);
+}
+#pagina-numere-publicate .revista-lista .card .admin-btn {
+    border-radius: 3px;
+}
+body.dark #pagina-numere-publicate .revista-lista .card {
+    border-left-color: #4d6f96;
+}
+body.dark #pagina-numere-publicate .revista-lista .card h3 {
+    color: #edf3f9;
+}
+
+/* ======================================================
+   RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
+   ====================================================== */
+@media (max-width: 900px) {
+    #pagina-limba .clase-limba-selectie {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 820px) {
+    .alma-editorial-page .alma-category-list,
+    #pagina-quiz #quizInteractiveLista,
+    #pagina-literatura .cards:not(#literatura .cards):is(#poezieCards, #prozaCards, #teatruCards),
+    #pagina-limba .materiale-limba,
+    .alma-editorial-page .education-list,
+    #pagina-numere-publicate .revista-lista {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+}
+@media (max-width: 760px) {
+    .alma-editorial-page .editorial-masthead,
+    #pagina-quiz .editorial-masthead.quiz-page-heading {
+        padding: 22px 20px 20px;
+        margin-bottom: 18px;
+    }
+    .alma-editorial-page .editorial-masthead::before {
+        inset: 6px;
+    }
+    .alma-editorial-page .editorial-masthead-ornament {
+        width: 130px;
+        height: 110px;
+        right: 6px;
+        top: 16px;
+        transform: none;
+        opacity: .12;
+    }
+    .alma-editorial-page .alma-category > summary {
+        padding: 16px 16px;
+        gap: 12px;
+    }
+    .alma-editorial-page .alma-category::before {
+        top: 10px;
+        right: 40px;
+        font-size: 11px;
+    }
+    .alma-editorial-page .alma-category summary strong {
+        font-size: 16px;
+        padding-right: 36px;
+    }
+    .alma-editorial-page .alma-submenu {
+        padding: 4px 16px 8px;
+    }
+    .alma-editorial-page .education-card,
+    #pagina-literatura .card.autor,
+    #pagina-limba .capitol-limba {
+        padding: 16px 16px 14px;
+    }
+    .alma-editorial-page .education-actions :is(.opera-btn, .opera-link),
+    #pagina-literatura .opera-resurse :is(.opera-btn, .opera-link) {
+        min-height: 42px;
+    }
+    #pagina-limba #limbaClase {
+        padding: 0 16px;
+    }
+}
+@media (max-width: 600px) {
+    #pagina-literatura .card.autor {
+        display: grid;
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 12px 14px;
+        align-items: start;
+    }
+    #pagina-literatura .autor > .portret {
+        width: 76px;
+        height: 92px;
+        margin: 0;
+    }
+    #pagina-literatura .autor-descriere {
+        min-width: 0;
+    }
+    #pagina-literatura .autor-nume {
+        font-size: 19px;
+        padding-right: 30px;
+    }
+    #pagina-literatura .autor > .opera-list {
+        grid-column: 1 / -1;
+        margin-top: 4px;
+    }
+}
+@media (max-width: 480px) {
+    #pagina-limba .clase-limba-selectie {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .alma-editorial-page .alma-resource .alma-text-link {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

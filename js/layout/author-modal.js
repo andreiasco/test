@@ -9,11 +9,18 @@ const AUTHOR_MODAL_HTML = `
     aria-labelledby="autorPopupTitlu">
 
     <div class="autor-popup-box">
-        <button
-            type="button"
-            class="autor-popup-inchide"
-            onclick="inchideAutorPopup()"
-            aria-label="Închide autorul">×</button>
+        <div class="autor-popup-topbar">
+            <button
+                type="button"
+                id="autorPopupBack"
+                class="autor-popup-back ascuns"
+                onclick="intoarceDinAutorPopup()"></button>
+            <button
+                type="button"
+                class="autor-popup-inchide"
+                onclick="inchideAutorPopup()"
+                aria-label="Închide autorul">×</button>
+        </div>
         <div id="autorPopupContent"></div>
     </div>
 

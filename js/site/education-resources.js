@@ -19,7 +19,7 @@ function educationCard(collection, resource) {
         ${resource.description ? `<p>${escapeHTML(resource.description)}</p>` : ''}
         ${facts ? `<dl class="education-facts">${facts}</dl>` : ''}
         ${educationContent(collection.bodyLabel, resource.body)}${explanations}${matrix}
-        <div class="education-actions">${resource.file_path ? `<button type="button" class="opera-btn" data-education-open="${escapeHTML(resource.id)}" data-collection="${collection.key}">${/\.pdf$/i.test(resource.file_name) ? 'Deschide PDF' : 'Descarcă fișierul'} — ${escapeHTML(resource.file_name)}</button>` : ''}${url ? `<a class="opera-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Deschide linkul (filă nouă)</a>` : ''}</div><p class="education-file-status" role="status"></p>
+        <div class="education-actions">${resource.file_path ? `<button type="button" class="opera-btn" data-education-open="${escapeHTML(resource.id)}" data-collection="${collection.key}" aria-label="${/\.pdf$/i.test(resource.file_name) ? 'Deschide PDF' : 'Descarcă fișierul'}: ${escapeHTML(resource.title)}">${/\.pdf$/i.test(resource.file_name) ? 'Deschide PDF' : 'Descarcă fișierul'}</button>` : ''}${url ? `<a class="opera-link" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" aria-label="Deschide linkul (filă nouă): ${escapeHTML(resource.title)}">Deschide linkul</a>` : ''}</div><p class="education-file-status" role="status"></p>
     </article>`;
 }
 function randareColectieEducationala(collection) {
