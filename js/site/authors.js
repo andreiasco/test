@@ -470,14 +470,14 @@ function randareBibliotecaCarti(autori, opere) {
     const icons = { proza: 'prose', poezie: 'poetry', teatru: 'drama', alte: 'book' };
     const visibleGenres = Object.entries(labels).filter(([key]) => groups.has(key));
     const genreNav = visibleGenres.length > 1
-        ? `<div class="book-genre-nav" aria-label="Categorii opere literare">${visibleGenres.map(([key, label]) => `<button type="button" class="book-genre-pill" onclick="document.getElementById('carti-gen-${key}')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">${label} <span>${groups.get(key).length}</span></button>`).join('')}</div>`
+        ? `<div class="book-genre-nav" role="navigation" aria-label="Categorii opere literare">${visibleGenres.map(([key, label]) => `<button type="button" class="book-genre-pill" onclick="document.getElementById('carti-gen-${key}')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">${label} <span>${groups.get(key).length}</span></button>`).join('')}</div>`
         : '';
     list.innerHTML = (genreNav + visibleGenres.map(([key, label]) => {
         const works = groups.get(key);
         const cards = works.map(opera => {
             const autor = authors.get(String(opera.autor_id));
             const resources = randareResurseOpera(opera);
-            const safeUrl = value => typeof sanitizeazaUrlExtern === 'function' ? sanitizeazaUrlExtern(value) : value;
+            const safeUrl = value => typeof sanitizeazaUrlExtern === 'function' ? sanitizeazaUrlExtern(value) : '';
             const resourceCount = [
                 opera.pdf, opera.pdf_analiza_literara, opera.pdf_valori_morale,
                 opera.pdf_caracterizare, opera.rezumat_word, opera.personaje_instagram,
@@ -494,7 +494,7 @@ function randareBibliotecaCarti(autori, opere) {
                 </div>
                 <div class="book-card-body">
                     ${resources || '<p class="book-empty-resources">Nu sunt încă disponibile resurse pentru această operă.</p>'}
-                    ${autor ? `<details class="book-author-info"><summary>Despre autor</summary><div class="book-author-bio">${autor.poza ? `<img src="${escapeHTML(autor.poza)}" alt="${escapeHTML(autor.nume)}" loading="lazy">` : ''}<p>${escapeHTML(autor.descriere || 'Nu există încă o descriere pentru acest autor.')}</p></div></details>` : ''}
+                    ${autor ? `<details class="book-author-info"><summary>Despre autor</summary><div class="book-author-bio">${autor.poza ? `<img src="${escapeHTML(autor.poza)}" alt="${escapeHTML(autor.nume)}" loading="lazy" onerror="this.style.display='none';">` : ''}<p>${escapeHTML(autor.descriere || 'Nu există încă o descriere pentru acest autor.')}</p></div></details>` : ''}
                 </div>
             </article>`;
         }).join('');

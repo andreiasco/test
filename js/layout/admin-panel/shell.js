@@ -27,7 +27,7 @@ function adminNavigationButton(item) {
 }
 const ADMIN_PANEL_PREFIX_HTML = `
 <section id="adminPanel" class="admin-panel ascuns">
-    <div class="admin-header"><div><span class="admin-eyebrow">Administrare conținut</span><h2>Panou administrator</h2><p id="adminUser">Administrator conectat</p></div><button class="admin-btn logout-btn" onclick="logoutAdmin()">Deconectare</button></div>
+    <div class="admin-header"><div><a class="alma-back editorial-back" href="index.html#acasa">← Înapoi la site</a><span class="admin-eyebrow">Administrare conținut</span><h2>Panou administrator</h2><p id="adminUser">Administrator conectat</p></div><button class="admin-btn logout-btn" onclick="logoutAdmin()">Deconectare</button></div>
     <nav class="admin-object-nav" aria-label="Secțiuni administrare">${ADMIN_PRIMARY_NAV.map(adminNavigationButton).join('')}</nav>
     ${Object.entries(ADMIN_LIBRARY_NAV).map(([group, items]) => `<div class="admin-resource-subnav" id="admin-resources-${group}" data-admin-subnav="${group}" hidden aria-label="${group === 'elevi' ? 'Resurse elevi' : 'Resurse profesori'}"><p class="admin-subnav-label">${group === 'elevi' ? 'Resurse elevi' : 'Resurse profesori'}</p>${items.map(adminNavigationButton).join('')}</div>`).join('')}
 `;

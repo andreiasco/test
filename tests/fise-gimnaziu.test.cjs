@@ -147,15 +147,19 @@ test('student view queries and renders only teorie and exercitii, strictly hidin
     assert.equal(inCalls.length, 1);
     assert.equal(inCalls[0].col, 'sheet_type');
     assert.deepEqual(Array.from(inCalls[0].vals), ['teorie', 'exercitii']);
-    assert.ok(listEls.elevi.innerHTML.includes('Lectia_01_Teorie.pdf'));
-    assert.ok(listEls.elevi.innerHTML.includes('Lectia_01_Exercitii.pdf'));
+    assert.ok(listEls.elevi.innerHTML.includes('Lecția 1 — Textul literar'));
+    assert.ok(listEls.elevi.innerHTML.includes('Lecția 1 — Exerciții'));
+    assert.ok(listEls.elevi.innerHTML.includes('>Deschide PDF</button>'));
+    assert.ok(!listEls.elevi.innerHTML.includes('Lectia_01_Teorie.pdf'));
+    assert.ok(!listEls.elevi.innerHTML.includes('Lectia_01_Exercitii.pdf'));
     assert.ok(!listEls.elevi.innerHTML.includes('Barem secret'));
     assert.equal(countEls.elevi.textContent, '2 fișe afișate');
 
     await ctx.incarcaFiseGimnaziu(pages[1]); // profesori
-    assert.ok(listEls.profesori.innerHTML.includes('Lectia_01_Teorie.pdf'));
-    assert.ok(listEls.profesori.innerHTML.includes('Lectia_01_Exercitii.pdf'));
+    assert.ok(listEls.profesori.innerHTML.includes('Lecția 1 — Textul literar'));
+    assert.ok(listEls.profesori.innerHTML.includes('Lecția 1 — Exerciții'));
     assert.ok(listEls.profesori.innerHTML.includes('Barem secret'));
+    assert.ok(!listEls.profesori.innerHTML.includes('Lectia_01_Teorie.pdf'));
     assert.equal(countEls.profesori.textContent, '3 fișe afișate');
 });
 

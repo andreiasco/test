@@ -13,7 +13,7 @@ const LITERATURE_HTML = `
         lead: 'Descoperă autorii de poezie, proză și dramă, biografiile și resursele asociate operelor lor.',
         ornament: 'book'
     })}
-    <div class="book-genre-nav" aria-label="Genuri literare">
+    <div class="book-genre-nav" role="navigation" aria-label="Genuri literare">
         <button type="button" class="book-genre-pill" onclick="document.getElementById('poezie')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Poezie</button>
         <button type="button" class="book-genre-pill" onclick="document.getElementById('proza')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Proză</button>
         <button type="button" class="book-genre-pill" onclick="document.getElementById('teatru')?.scrollIntoView({ behavior: 'smooth', block: 'start' })">Dramă</button>

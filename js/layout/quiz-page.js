@@ -7,7 +7,7 @@ const QUIZ_HTML = `
         <div class="editorial-masthead-inner books-masthead-inner">
             <a class="alma-back editorial-back books-back" href="#elevi">← Biblioteca elevului</a>
             <p class="editorial-kicker books-kicker">EXERSEAZĂ INTERACTIV · AVENTURI &amp; QUIZ-URI</p>
-            <h2 class="titlu editorial-title books-title">Jocuri și quiz-uri</h2>
+            <h1 class="titlu editorial-title books-title">Jocuri și quiz-uri</h1>
             <p class="subtitlu editorial-lead books-lead">Alege răspunsul în aventura 3D, descoperă cuvinte, pune-le în ordine sau joacă Adevărat / Fals.</p>
         </div>
         <svg class="editorial-masthead-ornament books-masthead-ornament" viewBox="0 0 220 180" fill="none" aria-hidden="true">

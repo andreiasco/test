@@ -5,6 +5,8 @@
 let dateCautare = [];
 let autoriHarta = [];
 let hartaGlobalListenersInit = false;
+let hartaRegiuneActivaCheie = "";
+let autorPopupOrigineInapoi = null;
 
 const numeRegiuni = {
     banat: "Banat",
@@ -74,6 +76,7 @@ function obtineRegiuniCompatibile(regiune) {
 }
 
 function inchideHartaPopup() {
+    hartaRegiuneActivaCheie = "";
     const popup = document.getElementById("hartaPopup");
     document.querySelectorAll(".map-region-btn.is-active").forEach(regiune => {
         regiune.classList.remove("is-active");
@@ -114,24 +117,91 @@ function deschideHartaPopup(regiune, element) {
         element.setAttribute("aria-pressed", "true");
     }
 
+    hartaRegiuneActivaCheie = regiuneCheie;
     titlu.textContent = numeRegiuni[regiuneCheie] || regiuneCheie;
     lista.innerHTML = autori.length > 0
-        ? `<ul>${autori.map(autor => `<li><a href="#literatura" onclick="navigheazaLaAutor(${autor.id}); return false;" style="text-decoration:none;color:inherit;cursor:pointer;"><strong style="text-decoration:underline">${escapeHTML(autor.nume)}</strong></a>${autor.localitate_nastere ? `<small>${escapeHTML(autor.localitate_nastere)}</small>` : ""}</li>`).join("")}</ul>`
+        ? `<ul>${autori.map(autor => `<li><a href="#literatura" onclick='navigheazaLaAutor(${escapeHTML(JSON.stringify(autor.id))}, { fromMap: true, regionKey: ${escapeHTML(JSON.stringify(regiuneCheie))} }); return false;' style="text-decoration:none;color:inherit;cursor:pointer;"><strong style="text-decoration:underline">${escapeHTML(autor.nume)}</strong></a>${autor.localitate_nastere ? `<small>${escapeHTML(autor.localitate_nastere)}</small>` : ""}</li>`).join("")}</ul>`
         : "<p>Nu există încă autori înscriși în această regiune.</p>";
     popup.classList.remove("is-empty");
 }
 
-function navigheazaLaAutor(autorId) {
+function reselecteazaRegiuneHarta(regiuneCheie) {
+    if (!regiuneCheie) return;
+    const btn = Array.from(document.querySelectorAll?.(".map-region-btn") || []).find(
+        el => (el.dataset?.regiune || hartaMapareIdRegiune[el.id] || "") === regiuneCheie
+    );
+    if (btn) deschideHartaPopup(regiuneCheie, btn);
+}
+if (typeof window !== "undefined") {
+    window.reselecteazaRegiuneHarta = reselecteazaRegiuneHarta;
+}
+
+function actualizeazaButonInapoiAutorPopup(origine) {
+    autorPopupOrigineInapoi = (origine && origine.hash && origine.label) ? origine : null;
+    const backBtn = document.getElementById?.("autorPopupBack");
+    if (!backBtn) return;
+    if (autorPopupOrigineInapoi) {
+        backBtn.textContent = `← ${autorPopupOrigineInapoi.label}`;
+        backBtn.classList?.remove("ascuns");
+    } else {
+        backBtn.textContent = "";
+        backBtn.classList?.add("ascuns");
+    }
+}
+
+function intoarceDinAutorPopup() {
+    const origine = autorPopupOrigineInapoi;
+    inchideAutorPopup();
+    if (!origine || !origine.hash) return;
+    if (typeof window !== "undefined" && typeof window.seteazaOrigineNavigare === "function") {
+        window.seteazaOrigineNavigare({
+            isBack: true,
+            regionKey: origine.regionKey || ""
+        });
+    }
+    if (window.location.hash !== origine.hash) {
+        window.location.hash = origine.hash;
+    } else if (typeof afiseazaPagina === "function") {
+        afiseazaPagina(origine.hash);
+    }
+}
+
+function navigheazaLaAutor(autorId, options = {}) {
+    let origine = null;
+    if (options && options.fromMap) {
+        origine = {
+            fromPageId: "pagina-harta",
+            hash: "#harta",
+            label: "Harta literară",
+            regionKey: options.regionKey || hartaRegiuneActivaCheie || ""
+        };
+    } else if (options && options.fromSearch) {
+        const activePageId = document.querySelector?.(".pagina.activ")?.id || "";
+        if (activePageId && activePageId !== "pagina-literatura") {
+            const info = typeof window !== "undefined" && typeof window.obtineInfoPaginaNavigare === "function"
+                ? window.obtineInfoPaginaNavigare(activePageId)
+                : { hash: "#acasa", label: "Acasă" };
+            origine = {
+                fromPageId: activePageId,
+                hash: info.hash,
+                label: info.label
+            };
+        }
+    }
+
     inchideHartaPopup();
     if (typeof estePaginaAdmin !== "undefined" && estePaginaAdmin) {
         window.location.href = "index.html#autor-" + encodeURIComponent(String(autorId));
         return;
     }
+    if (origine && typeof window !== "undefined" && typeof window.seteazaOrigineNavigare === "function") {
+        window.seteazaOrigineNavigare(origine);
+    }
     const deschide = () => window.requestAnimationFrame(() => {
         const autorCard = document.getElementById(`autor-${autorId}`);
         if (autorCard) {
             autorCard.scrollIntoView({ behavior: "instant", block: "start" });
-            deschideAutorPopup(null, autorCard);
+            deschideAutorPopup(null, autorCard, origine);
             return;
         }
         const autor = autoriHarta.find(a => String(a.id) === String(autorId));
@@ -145,6 +215,7 @@ function navigheazaLaAutor(autorId) {
                         <p>${escapeHTML(autor.descriere || "Nu există încă o descriere pentru acest autor.")}</p>
                         <p>Nu există încă materiale publicate pentru acest autor.</p>
                     </div>`;
+                actualizeazaButonInapoiAutorPopup(origine);
                 modal.classList.remove("ascuns");
                 document.body.style.overflow = "hidden";
             }
@@ -161,7 +232,7 @@ function navigheazaLaAutor(autorId) {
 }
 
 
-function deschideAutorPopup(event, autorCard) {
+function deschideAutorPopup(event, autorCard, origine = null) {
     if (!autorCard || (event && event.target.closest("button, a, summary, input, select, textarea"))) {
         return;
     }
@@ -173,8 +244,9 @@ function deschideAutorPopup(event, autorCard) {
     }
 
     content.innerHTML = autorCard.innerHTML;
-    const heading = content.querySelector(".autor-nume, h3");
+    const heading = content.querySelector?.(".autor-nume, h3");
     if (heading) heading.id = "autorPopupTitlu";
+    actualizeazaButonInapoiAutorPopup(origine);
     modal.classList.remove("ascuns");
     document.body.style.overflow = "hidden";
 }
@@ -182,6 +254,7 @@ function deschideAutorPopup(event, autorCard) {
 function inchideAutorPopup() {
     const modal = document.getElementById("autorPopupModal");
     const content = document.getElementById("autorPopupContent");
+    actualizeazaButonInapoiAutorPopup(null);
     if (!modal || !content) {
         return;
     }
@@ -440,7 +513,7 @@ async function deschideRezultatCautare(
     document.getElementById("searchToggle")?.setAttribute("aria-expanded", "false");
 
     if (tip === "Autor") {
-        navigheazaLaAutor(autorId);
+        navigheazaLaAutor(autorId, { fromSearch: true });
         return;
     }
 
@@ -449,6 +522,17 @@ async function deschideRezultatCautare(
         if (typeof estePaginaAdmin !== "undefined" && estePaginaAdmin) {
             window.location.href = "index.html" + target;
             return;
+        }
+        const activePageId = document.querySelector?.(".pagina.activ")?.id || "";
+        if (activePageId && activePageId !== "pagina-carti" && typeof window !== "undefined" && typeof window.seteazaOrigineNavigare === "function") {
+            const info = typeof window.obtineInfoPaginaNavigare === "function"
+                ? window.obtineInfoPaginaNavigare(activePageId)
+                : { hash: "#acasa", label: "Acasă" };
+            window.seteazaOrigineNavigare({
+                fromPageId: activePageId,
+                hash: info.hash,
+                label: info.label
+            });
         }
         window.location.hash = target;
         afiseazaPagina(target);

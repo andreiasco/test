@@ -22,18 +22,19 @@
 @import url("themes/dark-components.css?v=interactive-only-1");
 @import url("pages/map.css");
 @import url("themes/modern.css?v=interactive-only-1");
-@import url("themes/alma.css?v=ui-books-5");
+@import url("themes/alma.css?v=audit-clean-1");
 @import url("themes/alma-buttons.css?v=interactive-only-1");
 @import url("themes/alma-navigation.css?v=nav-alignment-1");
 @import url("themes/alma-responsive.css?v=ui-footer-4");
 @import url("themes/alma-admin.css");
 @import url("themes/alma-icons.css");
 @import url("themes/alma-education.css?v=fise-gimnaziu-1");
-@import url("themes/alma-editorial.css?v=editorial-2");
 @import url("themes/alma-quiz-worlds.css");
 @import url("components/quiz-modes.css");
 @import url("components/quiz-viewport.css");
 @import url("components/quiz-leaderboard.css?v=teal-games-6");
+@import url("themes/alma-editorial.css?v=audit-clean-1");
+@import url("themes/alma-editorial-global.css?v=audit-clean-1");
 
 /* Etichetă accesibilă, ascunsă doar vizual. */
 .sr-only {
